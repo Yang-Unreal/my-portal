@@ -31,7 +31,7 @@ export function GraphBackendStatus() {
           isChecking ? "bg-orange-400" : isConnected ? "bg-green-500" : "bg-red-500"
         }`}
       />
-      <span className="text-sm text-muted-foreground">
+      <span className="text-muted-foreground text-sm">
         {isChecking ? "Checking..." : isConnected ? "Connected" : "Disconnected"}
       </span>
     </div>

@@ -12,9 +12,18 @@ pub enum AppError {
     #[error("Database error: {0}")]
     Database(String),
 
+    #[error("Validation error: {0}")]
+    Validation(String),
+
     #[error("Not found: {0}")]
     NotFound(String),
 
     #[error("Internal error: {0}")]
     Internal(#[from] anyhow::Error),
+}
+
+impl From<sqlx::Error> for AppError {
+    fn from(value: sqlx::Error) -> Self {
+        Self::Database(value.to_string())
+    }
 }

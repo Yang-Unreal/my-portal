@@ -2,7 +2,10 @@ import { createRouter as createTanStackRouter } from "@tanstack/react-router";
 
 import Loader from "./components/loader";
 import "./index.css";
+import type { ReactNode } from "react";
 import { routeTree } from "./routeTree.gen";
+
+const Wrap = ({ children }: { children: ReactNode }) => <>{children}</>;
 
 export const getRouter = () => {
   const router = createTanStackRouter({
@@ -12,7 +15,7 @@ export const getRouter = () => {
     context: {},
     defaultPendingComponent: () => <Loader />,
     defaultNotFoundComponent: () => <div>Not Found</div>,
-    Wrap: ({ children }) => <>{children}</>,
+    Wrap,
   });
   return router;
 };

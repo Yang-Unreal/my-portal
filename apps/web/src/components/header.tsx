@@ -1,7 +1,10 @@
 import { Link } from "@tanstack/react-router";
 
 export default function Header() {
-  const links = [{ to: "/", label: "Home" }] as const;
+  const links = [
+    { to: "/", label: "Home" },
+    { to: "/demo", label: "Projects Demo" },
+  ] as const;
 
   return (
     <div>
@@ -15,7 +18,7 @@ export default function Header() {
             );
           })}
         </nav>
-        <div className="flex items-center gap-2"></div>
+        <div className="flex items-center gap-2" />
       </div>
       <hr />
     </div>

@@ -1,43 +1,19 @@
 mod database;
-use axum::{routing::get, Json, Router};
-use serde::Serialize;
-use tower_http::cors::CorsLayer;
 mod auth;
-mod email;
 mod error;
-use sqlx::postgres::PgPoolOptions;
+mod projects;
+use axum::{routing::get, Router};
+use tower_http::cors::CorsLayer;use sqlx::postgres::PgPoolOptions;
 use sqlx::PgPool;
 use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
-
-#[derive(Serialize)]
-struct HealthResponse {
-    status: &'static str,
-    message: &'static str,
-    database: &'static str,
-}
 
 #[derive(Clone)]
 pub struct AppState {
     pub db: PgPool,
 }
 
-async fn health(
-    axum::extract::State(state): axum::extract::State<AppState>,
-) -> Json<HealthResponse> {
-    let db_status = if state.db.acquire().await.is_ok() {
-        "connected"
-    } else {
-        "disconnected"
-    };
-    Json(HealthResponse {
-        status: "ok",
-        message: "Server is running",
-        database: db_status,
-    })
-}
-
 /// CORS pinned to `CORS_ORIGIN` when set, permissive otherwise.
-fn cors_layer() -> CorsLayer {
+pub fn cors_layer() -> CorsLayer {
     match std::env::var("CORS_ORIGIN") {
         Ok(origin) if !origin.is_empty() => CorsLayer::new()
             .allow_origin(origin.parse::<axum::http::HeaderValue>().expect("invalid CORS_ORIGIN"))
@@ -61,8 +37,6 @@ async fn main() -> anyhow::Result<()> {
         .with(tracing_subscriber::fmt::layer())
         .init();
 
-
-
     // Initialize database connection pool
     let database_url = std::env::var("DATABASE_URL").expect("DATABASE_URL must be set");
 
@@ -73,11 +47,16 @@ async fn main() -> anyhow::Result<()> {
         .await?;
     tracing::info!("Database connected successfully");
 
+    // Idempotent schema setup
+    projects::ensure_schema(&pool).await?;
+    tracing::info!("Demo schema ensured");
+
     let state = AppState { db: pool.clone() };
 
     // Build router with state
     let app = Router::new()
-        .route("/health", get(health))
+        .route("/health", get(projects::api_health))
+        .nest("/api", projects::router())
         .layer(cors_layer())
         .with_state(state);
 

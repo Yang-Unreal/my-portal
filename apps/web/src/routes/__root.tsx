@@ -1,6 +1,6 @@
-import { HeadContent, Outlet, Scripts, createRootRouteWithContext } from "@tanstack/react-router";
+import { createRootRouteWithContext, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
-
+import { Providers } from "@/components/providers";
 import { Toaster } from "@/components/ui/sonner";
 
 import Header from "../components/header";
@@ -42,7 +42,9 @@ function RootDocument() {
       <body>
         <div className="grid h-svh grid-rows-[auto_1fr]">
           <Header />
-          <Outlet />
+          <Providers>
+            <Outlet />
+          </Providers>
         </div>
         <Toaster richColors />
 
