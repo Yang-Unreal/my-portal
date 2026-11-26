@@ -1,38 +1,42 @@
-# Docker Compose for my-portal
-# Full-stack container orchestration
+# Docker Compose for my-portal (production-ready, Dokploy-compatible)
+# Database is managed externally (already deployed on Dokploy).
+# Sensitive values are injected via .env (never committed). See .env.example.
 
 name: my-portal
 
 services:
-  web:
+  api:
     build:
-      context: ./apps/web
-      dockerfile: Dockerfile
-    container_name: my-portal-web
-    ports:
-      - "3000:3000"
+      context: ..
+      dockerfile: apps/server/Dockerfile
+    container_name: my-portal-api
     environment:
-      - NODE_ENV=production
+      DATABASE_URL: ${DATABASE_URL}
+      HOST: 0.0.0.0
+      PORT: 8080
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:3000}
+    ports:
+      - "8080:8080"
     restart: unless-stopped
     networks:
       - my-portal-network
 
-  db:
-    image: postgres:16-alpine
-    container_name: my-portal-postgres
+  web:
+    build:
+      context: ..
+      dockerfile: apps/web/Dockerfile
+    container_name: my-portal-web
+    depends_on:
+      api:
+        condition: service_started
     environment:
-      POSTGRES_DB: my-portal
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: password
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 3000
+      # Internal URL for SSR fetch to the Rust backend (Docker network DNS)
+      API_INTERNAL_URL: http://api:8080
     ports:
-      - "5432:5432"
-    volumes:
-      - my-portal_postgres_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
+      - "3000:3000"
     restart: unless-stopped
     networks:
       - my-portal-network
@@ -40,6 +44,3 @@ services:
 networks:
   my-portal-network:
     driver: bridge
-
-volumes:
-  my-portal_postgres_data:

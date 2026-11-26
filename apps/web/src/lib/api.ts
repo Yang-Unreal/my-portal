@@ -1,11 +1,14 @@
 /**
  * API 请求辅助函数。
  *
- * - 客户端侧使用相对路径，通过 Vite 开发服务器的 `/api` 代理转发到 Rust 后端；
- * - SSR 侧（如未来需要）拼接 `VITE_SERVER_URL` 作为绝对地址，避免在 Node 中对
- *   `/api/...` 调用 `fetch` 时抛出 `Invalid URL`。
+ * - 浏览器端使用相对路径 `/api/...`，走同域反向代理到后端；
+ * - SSR/服务端阶段若设置了 `API_INTERNAL_URL`（如 `http://api:8080`），则自动拼接内网地址，
+ *   避免 Node.js 对 `/api/...` 调用 `fetch` 时抛出 `Invalid URL`。
  */
-const API_BASE = typeof window !== "undefined" ? "" : (import.meta.env.VITE_SERVER_URL ?? "");
+const API_BASE =
+  typeof window !== "undefined"
+    ? ""
+    : (import.meta.env.API_INTERNAL_URL ?? import.meta.env.VITE_SERVER_URL ?? "");
 
 export type Project = {
   id: string;
