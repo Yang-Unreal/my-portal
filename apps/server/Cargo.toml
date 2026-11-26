@@ -1,0 +1,71 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/server",
+]
+default-members = [
+    "crates/server",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+authors = ["Your Name <your.email@example.com>"]
+license = "MIT"
+repository = ""
+
+[workspace.dependencies]
+# Async runtime
+tokio = { version = "1.51", features = ["full"] }
+tower-sessions = "0.15"
+
+# Serialization
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+# Error handling (anyhow + thiserror)
+thiserror = "2.0"
+anyhow = "1.0"
+
+# Tracing (used by server logging, CLI, TUI, and WASM frontends)
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+# Environment variables
+dotenvy = "0.15"
+
+# Email delivery
+resend-rs = { version = "0.24", default-features = false, features = ["rustls-tls"] }
+
+# Web framework (Axum)
+axum = "0.8"
+tower = "0.5"
+tower-http = { version = "0.6", features = ["cors", "trace"] }
+
+# Database (SQLx)
+sqlx = { version = "0.8", features = ["runtime-tokio", "postgres", "sqlite", "mysql", "migrate"] }
+
+
+
+
+# UUID generation and parsing
+uuid = { version = "1.23.1", features = ["v4", "v7", "serde"] }
+# Date and time
+chrono = { version = "0.4.44", features = ["serde"] }
+# HTTP client
+reqwest = { version = "0.13.3", default-features = false, features = ["json", "rustls"] }
+# OpenAPI generation
+utoipa = { version = "5", features = ["axum_extras", "chrono", "uuid"] }
+# Validation
+validator = { version = "0.19", features = ["derive"] }
+# Password hashing
+argon2 = "0.5"
+
+
+[profile.dev]
+opt-level = 0
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1

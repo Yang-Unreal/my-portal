@@ -1,0 +1,3 @@
+{
+  "extends": "@my-portal/config/tsconfig.base.json"
+}

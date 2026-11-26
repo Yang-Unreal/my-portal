@@ -1,0 +1,45 @@
+# Docker Compose for my-portal
+# Full-stack container orchestration
+
+name: my-portal
+
+services:
+  web:
+    build:
+      context: ./apps/web
+      dockerfile: Dockerfile
+    container_name: my-portal-web
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+    restart: unless-stopped
+    networks:
+      - my-portal-network
+
+  db:
+    image: postgres:16-alpine
+    container_name: my-portal-postgres
+    environment:
+      POSTGRES_DB: my-portal
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5432:5432"
+    volumes:
+      - my-portal_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - my-portal-network
+
+networks:
+  my-portal-network:
+    driver: bridge
+
+volumes:
+  my-portal_postgres_data:

@@ -1,0 +1,51 @@
+[package]
+name = "my-portal-server"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+
+[dependencies]
+# Async runtime
+tokio.workspace = true
+
+# Serialization
+serde.workspace = true
+serde_json.workspace = true
+
+# Error handling
+thiserror.workspace = true
+anyhow.workspace = true
+
+# Logging
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+# Environment
+dotenvy.workspace = true
+
+# Email delivery
+resend-rs.workspace = true
+
+# Web framework
+axum.workspace = true
+tower.workspace = true
+tower-http.workspace = true
+
+# Database
+sqlx.workspace = true
+
+
+validator.workspace = true
+argon2.workspace = true
+
+uuid.workspace = true
+chrono.workspace = true
+reqwest.workspace = true
+utoipa.workspace = true
+tower-sessions.workspace = true
+
+[[bin]]
+name = "server"
+path = "src/main.rs"
+
