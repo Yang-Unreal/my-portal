@@ -3,7 +3,7 @@ import type * as React from "react";
 import { cn } from "@/lib/utils";
 
 interface BadgeProps extends React.ComponentProps<"span"> {
-  variant?: "default" | "secondary" | "destructive" | "outline";
+  variant?: "default" | "secondary" | "destructive" | "outline" | "signal";
 }
 
 function Badge({ className, variant = "default", ...props }: BadgeProps) {
@@ -18,6 +18,7 @@ function Badge({ className, variant = "default", ...props }: BadgeProps) {
           secondary: "bg-secondary text-secondary-foreground",
           destructive: "bg-destructive text-destructive-foreground",
           outline: "border-input bg-background",
+          signal: "bg-brand-signal text-brand-signal-foreground border-transparent",
         }[variant],
         className,
       )}

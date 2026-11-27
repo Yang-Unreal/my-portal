@@ -1,48 +1,57 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-
-import { GraphBackendStatus } from "@/components/graph-backend-status";
+import { createFileRoute } from "@tanstack/react-router";
+import { motion } from "framer-motion";
+import { BrandIcon } from "@/components/brand-icon";
+import { SiteHeader } from "@/components/site-header";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/")({
   component: HomeComponent,
 });
 
-const TITLE_TEXT = `
- ██████╗ ███████╗████████╗████████╗███████╗██████╗
- ██╔══██╗██╔════╝╚══██╔══╝╚══██╔══╝██╔════╝██╔══██╗
- ██████╔╝█████╗     ██║      ██║   █████╗  ██████╔╝
- ██╔══██╗██╔══╝     ██║      ██║   ██╔══╝  ██╔══██╗
- ██████╔╝███████╗   ██║      ██║   ███████╗██║  ██║
- ╚═════╝ ╚══════╝   ╚═╝      ╚═╝   ╚══════╝╚═╝  ╚═╝
-
- ███████╗██╗   ██╗██╗     ██╗     ███████╗████████╗ █████╗  ██████╗██╗  ██╗
- ██╔════╝██║   ██║██║     ██║     ██╔════╝╚══██╔══╝██╔══██╗██╔════╝██║ ██╔╝
- █████╗  ██║   ██║██║     ██║     ███████╗   ██║   ███████║██║     █████╔╝
- ██╔══╝  ██║   ██║██║     ██║     ╚════██║   ██║   ██╔══██║██║     ██╔═██╗
- ██║     ╚██████╔╝███████╗███████╗███████║   ██║   ██║  ██║╚██████╗██║  ██╗
- ╚═╝      ╚═════╝ ╚══════╝╚══════╝╚══════╝   ╚═╝   ╚═╝  ╚═╝ ╚═════╝╚═╝  ╚═╝
- `;
-
 function HomeComponent() {
   return (
-    <div className="container mx-auto max-w-3xl px-4 py-2">
-      <pre className="overflow-x-auto font-mono text-sm">{TITLE_TEXT}</pre>
-      <div className="grid gap-6">
-        <section className="rounded-lg border p-4">
-          <h2 className="mb-2 font-medium">API Status</h2>
-          <GraphBackendStatus />
-        </section>
-        <section className="rounded-lg border p-4">
-          <h2 className="mb-2 font-medium">快速开始</h2>
-          <div className="flex items-center gap-2">
-            <Link to="/demo">
-              <Button>打开 Projects Demo（前端、后端、数据库全链路验证）</Button>
-            </Link>
-          </div>
-          <p className="text-muted-foreground mt-2 text-xs">
-            验证 TanStack Start 前端、Rust Axum 后端与 PostgreSQL 的全链路 CRUD。
-          </p>
-        </section>
+    <div className="bg-brand-chalk text-brand-visor flex min-h-dvh flex-col justify-between">
+      <SiteHeader />
+
+      <main className="relative flex flex-1 items-center justify-center px-5 md:px-6">
+        <BrandIcon className="text-brand-visor/[0.055] pointer-events-none absolute -z-10 h-auto w-[280px] md:w-[420px]" />
+
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+          className="relative z-10 flex w-full max-w-4xl flex-col items-center text-center"
+        >
+          <h1 className="font-display text-brand-visor mb-6 text-5xl leading-[0.95] font-bold tracking-tight uppercase sm:text-7xl md:text-8xl">
+            DIRECT FROM CHINA
+            <br />
+            TRUSTED LIKE FAMILY
+          </h1>
+
+          <Button variant="signal" className="mt-8 h-11 rounded-lg px-7 text-sm md:h-12 md:px-8">
+            Start an Inquiry →
+          </Button>
+        </motion.div>
+      </main>
+
+      <div className="flex w-full flex-col gap-4 px-5 pb-5 sm:flex-row sm:items-end sm:justify-between md:px-6 md:pb-7">
+        <div className="flex flex-col gap-1">
+          <span className="text-muted-foreground text-[11px] tracking-widest uppercase">
+            20 YEARS · CHINA SOURCING &amp; EXPORT
+          </span>
+          <span className="font-display text-brand-visor text-sm font-bold tracking-wide uppercase sm:text-base">
+            AUTOS · MOTO · MACHINERY · FURNITURE · MODULAR · CUSTOM
+          </span>
+        </div>
+
+        <div className="flex flex-col gap-1 sm:text-right">
+          <span className="text-muted-foreground text-[11px] tracking-widest uppercase">
+            SINCE 2006
+          </span>
+          <span className="font-display text-brand-visor text-sm font-bold tracking-wide uppercase sm:text-base">
+            EUROPE &amp; SOUTH AMERICA
+          </span>
+        </div>
       </div>
     </div>
   );
