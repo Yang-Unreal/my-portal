@@ -25,10 +25,6 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
     ],
     links: [
       {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&display=swap",
-      },
-      {
         rel: "icon",
         type: "image/svg+xml",
         href: "/favicon-light.svg",
