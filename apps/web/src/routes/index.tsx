@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { motion } from "framer-motion";
+import { ArrowRight } from "lucide-react";
 import { BrandIcon } from "@/components/brand-icon";
 import { SiteHeader } from "@/components/site-header";
 import { Button } from "@/components/ui/button";
@@ -29,7 +30,8 @@ function HomeComponent() {
           </h1>
 
           <Button variant="signal" className="mt-8 h-11 rounded-lg px-7 text-sm md:h-12 md:px-8">
-            Start an Inquiry →
+            Start an Inquiry
+            <ArrowRight className="ml-1.5 h-4 w-4" />
           </Button>
         </motion.div>
       </main>
