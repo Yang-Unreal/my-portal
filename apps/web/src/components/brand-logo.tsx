@@ -12,6 +12,7 @@ export function BrandLogo({ width, height, ...props }: BrandLogoProps) {
       height={height}
       viewBox="0 0 236 23"
       fill="currentColor"
+      aria-hidden="true"
       xmlns="http://www.w3.org/2000/svg"
       xmlnsXlink="http://www.w3.org/1999/xlink"
       xmlSpace="preserve"
@@ -23,7 +24,6 @@ export function BrandLogo({ width, height, ...props }: BrandLogoProps) {
       }}
       {...props}
     >
-      <title>LIMING Logo</title>
       <g transform="matrix(1.002719,0,0,1.036036,-11.400918,-16.628378)" fillRule="nonzero">
         <path
           d="M246.73,27.15C246.73,27.92 246.64,28.66 246.51,29.38C246.18,31.03 245.48,32.52 244.5,33.81C242.49,36.5 239.28,38.25 235.65,38.25L208.49,38.25C202.35,38.23 197.41,33.28 197.41,27.15C197.41,21.02 202.35,16.07 208.49,16.05L242.37,16.05L242.37,20.49L208.49,20.49C204.8,20.51 201.85,23.47 201.85,27.15C201.85,30.83 204.8,33.79 208.49,33.81L235.65,33.81C238.53,33.81 241,31.96 241.93,29.38L224.79,29.38C224.65,28.66 224.57,27.92 224.57,27.15C224.57,26.38 224.66,25.64 224.79,24.92L246.51,24.92C246.65,25.64 246.73,26.38 246.73,27.15Z"
