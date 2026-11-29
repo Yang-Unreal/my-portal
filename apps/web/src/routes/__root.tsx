@@ -72,6 +72,17 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
       },
       {
         rel: "icon",
+        href: "/favicon.ico",
+        sizes: "48x48",
+      },
+      {
+        rel: "icon",
+        type: "image/png",
+        sizes: "96x96",
+        href: "/favicon-96x96.png",
+      },
+      {
+        rel: "icon",
         type: "image/svg+xml",
         href: "/favicon-light.svg",
         media: "(prefers-color-scheme: light)",
@@ -81,6 +92,11 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
         type: "image/svg+xml",
         href: "/favicon-dark.svg",
         media: "(prefers-color-scheme: dark)",
+      },
+      {
+        rel: "apple-touch-icon",
+        sizes: "180x180",
+        href: "/apple-touch-icon.png",
       },
       {
         rel: "stylesheet",
@@ -97,6 +113,18 @@ function RootDocument() {
     <html lang="en">
       <head>
         <HeadContent />
+        <script
+          type="application/ld+json"
+          // biome-ignore lint/security/noDangerouslySetInnerHtml: Static schema.org WebSite JSON-LD
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "WebSite",
+              name: "LIMING",
+              url: "https://limingcn.com/",
+            }),
+          }}
+        />
       </head>
       <body>
         <div className="bg-background text-foreground flex min-h-dvh flex-col">
