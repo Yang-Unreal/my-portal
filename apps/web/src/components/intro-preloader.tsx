@@ -11,7 +11,7 @@ if (typeof window !== "undefined") {
   gsap.registerPlugin(useGSAP, CustomEase);
   // Signature luxury motion curves
   CustomEase.create("liming-wipe", "M0,0 C0.65,0 0.25,1 1,1");
-  CustomEase.create("liming-curtain", "M0,0 C0.82,0 0.16,1 1,1");
+  CustomEase.create("liming-curtain", "M0,0 C0.66,0 0.2,1 1,1");
   CustomEase.create("liming-out", "M0,0 C0.16,1 0.3,1 1,1");
 }
 
@@ -87,7 +87,7 @@ export function IntroPreloader({ heroRef, onDone }: IntroPreloaderProps = {}) {
           0,
         );
 
-      // Stage 2: Graceful logo dissolve overlapping with commanding center-out curtain split.
+      // Stage 2: Graceful logo dissolve overlapping with cohesive center-out curtain wave.
       const revealTl = gsap.timeline({
         paused: true,
         onComplete: finish,
@@ -109,10 +109,10 @@ export function IntroPreloader({ heroRef, onDone }: IntroPreloaderProps = {}) {
         topBlocks,
         {
           scaleY: 0,
-          duration: 0.9,
+          duration: 0.85,
           ease: "liming-curtain",
           transformOrigin: "top center",
-          stagger: { each: 0.05, from: "center", ease: "power2.out" },
+          stagger: { each: 0.04, from: "center" },
         },
         "-=0.22",
       );
@@ -121,10 +121,10 @@ export function IntroPreloader({ heroRef, onDone }: IntroPreloaderProps = {}) {
         bottomBlocks,
         {
           scaleY: 0,
-          duration: 0.9,
+          duration: 0.85,
           ease: "liming-curtain",
           transformOrigin: "bottom center",
-          stagger: { each: 0.05, from: "center", ease: "power2.out" },
+          stagger: { each: 0.04, from: "center" },
         },
         "<",
       );
@@ -139,7 +139,7 @@ export function IntroPreloader({ heroRef, onDone }: IntroPreloaderProps = {}) {
             ease: "liming-out",
             stagger: 0.12,
           },
-          "-=0.62",
+          "-=0.58",
         );
       }
 
