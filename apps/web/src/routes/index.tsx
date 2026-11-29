@@ -55,7 +55,7 @@ function HomeComponent() {
             20 YEARS · CHINA SOURCING &amp; EXPORT
           </span>
           <span className="font-display text-brand-visor text-[13px] font-bold tracking-wide uppercase sm:text-base lg:text-lg xl:text-xl">
-            AUTOS · MOTO · MACHINERY · FURNITURE · MODULAR · CUSTOM
+            AUTOS · MOTOS · MACHINERY · FURNITURE · MODULAR HOUSES · CUSTOM
           </span>
         </div>
 
