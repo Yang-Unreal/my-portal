@@ -2,12 +2,17 @@
 
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
+import { CustomEase } from "gsap/CustomEase";
 import type { RefObject } from "react";
 import { useRef } from "react";
 import { BrandLogo } from "@/components/brand-logo";
 
 if (typeof window !== "undefined") {
-  gsap.registerPlugin(useGSAP);
+  gsap.registerPlugin(useGSAP, CustomEase);
+  // Signature luxury motion curves
+  CustomEase.create("liming-wipe", "M0,0 C0.65,0 0.25,1 1,1");
+  CustomEase.create("liming-curtain", "M0,0 C0.82,0 0.16,1 1,1");
+  CustomEase.create("liming-out", "M0,0 C0.16,1 0.3,1 1,1");
 }
 
 // Module-level memory: survives SPA navigation, resets on hard refresh (F5).
@@ -51,7 +56,6 @@ export function IntroPreloader({ heroRef, onDone }: IntroPreloaderProps = {}) {
         onDone?.();
       };
 
-      // Filter only visible columns (3 on mobile, 5 on desktop) so stagger has no dead frames.
       const topBlocks = topBlockRefs.current.filter(
         (el): el is HTMLDivElement => Boolean(el && el.getBoundingClientRect().width > 0),
       );
@@ -59,81 +63,83 @@ export function IntroPreloader({ heroRef, onDone }: IntroPreloaderProps = {}) {
         (el): el is HTMLDivElement => Boolean(el && el.getBoundingClientRect().width > 0),
       );
 
-      // Set Hero starting position while curtain still covers viewport.
-      if (heroRef?.current) {
-        gsap.set(heroRef.current, { opacity: 0, y: 28 });
+      // Animate Hero children (H1 + CTA) in staggered sequence for editorial depth.
+      const heroTargets = heroRef?.current ? Array.from(heroRef.current.children) : [];
+      if (heroTargets.length > 0) {
+        gsap.set(heroTargets, { opacity: 0, y: 32 });
       }
 
-      // Stage 1: Immediate left-to-right logo illumination over dim watermark.
+      // Stage 1: Logo scales smoothly with long-tail deceleration while light sweeps across.
       const introTl = gsap.timeline();
       introTl
-        .fromTo(
+        .to(logoWrapRef.current, {
+          scale: 1,
+          duration: 1.05,
+          ease: "liming-out",
+        })
+        .to(
           brightLogoRef.current,
-          { clipPath: "inset(0% 100% 0% 0%)" },
           {
             clipPath: "inset(0% 0% 0% 0%)",
-            duration: 0.65,
-            ease: "power3.inOut",
-          },
-        )
-        .fromTo(
-          logoWrapRef.current,
-          { scale: 0.96 },
-          {
-            scale: 1,
-            duration: 0.65,
-            ease: "power2.out",
+            duration: 0.85,
+            ease: "liming-wipe",
           },
           0,
         );
 
-      // Stage 2: Build paused reveal timeline synchronously inside GSAP context for clean revert.
+      // Stage 2: Graceful logo dissolve overlapping with commanding center-out curtain split.
       const revealTl = gsap.timeline({
         paused: true,
         onComplete: finish,
       });
 
-      revealTl.to(logoWrapRef.current, {
-        opacity: 0,
-        y: -12,
-        duration: 0.28,
-        ease: "power2.in",
-      });
+      revealTl.to(
+        logoWrapRef.current,
+        {
+          opacity: 0,
+          y: -8,
+          scale: 1.02,
+          duration: 0.4,
+          ease: "power2.inOut",
+        },
+        0.04,
+      );
 
       revealTl.to(
         topBlocks,
         {
           scaleY: 0,
-          duration: 0.85,
-          ease: "power4.inOut",
+          duration: 0.9,
+          ease: "liming-curtain",
           transformOrigin: "top center",
-          stagger: { each: 0.055, from: "center" },
+          stagger: { each: 0.05, from: "center", ease: "power2.out" },
         },
-        "-=0.08",
+        "-=0.22",
       );
 
       revealTl.to(
         bottomBlocks,
         {
           scaleY: 0,
-          duration: 0.85,
-          ease: "power4.inOut",
+          duration: 0.9,
+          ease: "liming-curtain",
           transformOrigin: "bottom center",
-          stagger: { each: 0.055, from: "center" },
+          stagger: { each: 0.05, from: "center", ease: "power2.out" },
         },
         "<",
       );
 
-      if (heroRef?.current) {
+      if (heroTargets.length > 0) {
         revealTl.to(
-          heroRef.current,
+          heroTargets,
           {
             opacity: 1,
             y: 0,
-            duration: 0.8,
-            ease: "power3.out",
+            duration: 0.95,
+            ease: "liming-out",
+            stagger: 0.12,
           },
-          "-=0.55",
+          "-=0.62",
         );
       }
 
@@ -171,7 +177,7 @@ export function IntroPreloader({ heroRef, onDone }: IntroPreloaderProps = {}) {
       className="pointer-events-auto fixed inset-0 z-50 overflow-hidden"
     >
       {/* Top curtain row */}
-      <div className="absolute inset-x-0 top-0 -ml-0.5 flex h-[51dvh] w-[calc(100%+4px)]">
+      <div className="absolute inset-x-0 top-0 -ml-[2px] flex h-[51dvh] w-[calc(100%+4px)]">
         {colIndices.map((idx) => (
           <div
             key={`top-${idx}`}
@@ -186,7 +192,7 @@ export function IntroPreloader({ heroRef, onDone }: IntroPreloaderProps = {}) {
       </div>
 
       {/* Bottom curtain row */}
-      <div className="absolute inset-x-0 bottom-0 -ml-0.5 flex h-[51dvh] w-[calc(100%+4px)]">
+      <div className="absolute inset-x-0 bottom-0 -ml-[2px] flex h-[51dvh] w-[calc(100%+4px)]">
         {colIndices.map((idx) => (
           <div
             key={`bottom-${idx}`}
@@ -200,9 +206,13 @@ export function IntroPreloader({ heroRef, onDone }: IntroPreloaderProps = {}) {
         ))}
       </div>
 
-      {/* Center logo: subtle dim watermark + left-to-right bright wipe */}
+      {/* Center logo: starts at 0.84 scale in initial DOM */}
       <div className="pointer-events-none relative z-10 flex h-full w-full items-center justify-center">
-        <div ref={logoWrapRef} className="relative inline-block will-change-transform">
+        <div
+          ref={logoWrapRef}
+          className="relative inline-block will-change-transform"
+          style={{ transform: "scale(0.84)" }}
+        >
           <BrandLogo className="text-brand-chalk/15 block h-auto w-44 md:w-64" />
           <div
             ref={brightLogoRef}

@@ -7,6 +7,10 @@ import appCss from "../index.css?url";
 
 export type RouterAppContext = Record<string, never>;
 
+const SITE_TITLE = "LIMING — China Sourcing & Export Partner Since 2006";
+const SITE_DESCRIPTION =
+  "LIMING is a China-based sourcing and export partner established in 2006, connecting buyers in Europe and South America with manufacturers across automobiles, motorcycles, machinery, furniture, and modular housing.";
+
 export const Route = createRootRouteWithContext<RouterAppContext>()({
   head: () => ({
     meta: [
@@ -18,12 +22,54 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
         content: "width=device-width, initial-scale=1",
       },
       {
+        title: SITE_TITLE,
+      },
+      {
         name: "description",
-        content:
-          "LIMING is a China-based sourcing and export partner established in 2006, connecting buyers in Europe and South America with manufacturers across automobiles, motorcycles, machinery, furniture, and modular housing.",
+        content: SITE_DESCRIPTION,
+      },
+      {
+        name: "theme-color",
+        content: "#f4f4ed",
+      },
+      {
+        property: "og:type",
+        content: "website",
+      },
+      {
+        property: "og:site_name",
+        content: "LIMING",
+      },
+      {
+        property: "og:url",
+        content: "https://limingcn.com/",
+      },
+      {
+        property: "og:title",
+        content: SITE_TITLE,
+      },
+      {
+        property: "og:description",
+        content: SITE_DESCRIPTION,
+      },
+      {
+        name: "twitter:card",
+        content: "summary",
+      },
+      {
+        name: "twitter:title",
+        content: SITE_TITLE,
+      },
+      {
+        name: "twitter:description",
+        content: SITE_DESCRIPTION,
       },
     ],
     links: [
+      {
+        rel: "canonical",
+        href: "https://limingcn.com/",
+      },
       {
         rel: "icon",
         type: "image/svg+xml",
@@ -41,7 +87,6 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
         href: appCss,
       },
     ],
-    title: "LIMING — China Sourcing & Export Partner Since 2006",
   }),
 
   component: RootDocument,

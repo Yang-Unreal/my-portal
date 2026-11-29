@@ -31,10 +31,9 @@ function HomeComponent() {
           ref={heroRef}
           className="relative z-10 flex w-full max-w-4xl flex-col items-center text-center"
         >
-          <h1 className="font-display text-brand-visor mb-6 text-5xl leading-[0.95] font-bold tracking-tight uppercase sm:text-7xl md:text-8xl">
-            DIRECT FROM CHINA
-            <br />
-            TRUSTED LIKE FAMILY
+<h1 className="font-display text-brand-visor mb-6 text-5xl leading-[0.95] font-bold tracking-tight uppercase sm:text-7xl md:text-8xl">
+            <span className="block">DIRECT FROM CHINA</span>{" "}
+            <span className="block">TRUSTED LIKE FAMILY</span>
           </h1>
 
           <Button variant="signal" className="mt-8 h-11 rounded-lg px-7 text-sm md:h-12 md:px-8">
