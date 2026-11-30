@@ -11,6 +11,23 @@ const SITE_TITLE = "LIMING — China Sourcing & Export Partner Since 2006";
 const SITE_DESCRIPTION =
   "LIMING is a China-based sourcing and export partner established in 2006, connecting buyers in Europe and South America with manufacturers across automobiles, motorcycles, machinery, furniture, and modular housing.";
 
+const CRITICAL_CSS = `
+html, body { background-color: #f4f4ed; margin: 0; }
+html[data-intro-bg="dark"], html[data-intro-bg="dark"] body { background-color: #111112; }
+[data-intro-preloader] { position: fixed; inset: 0; z-index: 50; overflow: hidden; pointer-events: auto; }
+[data-intro-curtain-row] { position: absolute; left: -2px; width: calc(100% + 4px); height: 51dvh; display: flex; }
+[data-intro-curtain-row="top"] { top: 0; }
+[data-intro-curtain-row="bottom"] { bottom: 0; }
+[data-intro-curtain-block] { flex: 1 1 0%; height: 100%; background-color: #111112; }
+@media (max-width: 639px) { [data-intro-hidden-mobile] { display: none; } }
+[data-intro-logo-stage] { position: relative; z-index: 10; display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; }
+[data-intro-logo-wrap] { position: relative; display: inline-block; width: 11rem; }
+@media (min-width: 768px) { [data-intro-logo-wrap] { width: 16rem; } }
+[data-intro-logo-wrap] svg { display: block; width: 100%; height: auto; }
+[data-intro-logo-dim] { color: rgba(244, 244, 237, 0.15); }
+[data-intro-logo-bright] { position: absolute; inset: 0; color: #f4f4ed; }
+`.trim();
+
 export const Route = createRootRouteWithContext<RouterAppContext>()({
   head: () => ({
     meta: [
@@ -110,8 +127,19 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
 
 function RootDocument() {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <style
+          // biome-ignore lint/security/noDangerouslySetInnerHtml: Critical inline CSS to prevent pre-stylesheet FOUC
+          dangerouslySetInnerHTML={{ __html: CRITICAL_CSS }}
+        />
+        <script
+          // biome-ignore lint/security/noDangerouslySetInnerHtml: Prevent cold-cache white flash on root preloader
+          dangerouslySetInnerHTML={{
+            __html:
+              'if(window.location.pathname==="/"){document.documentElement.dataset.introBg="dark";}',
+          }}
+        />
         <HeadContent />
         <script
           type="application/ld+json"

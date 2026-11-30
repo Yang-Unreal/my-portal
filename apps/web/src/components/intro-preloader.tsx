@@ -40,6 +40,10 @@ export function IntroPreloader({ heroRef, onDone }: IntroPreloaderProps = {}) {
 
   useGSAP(
     () => {
+      if (typeof document !== "undefined") {
+        delete document.documentElement.dataset.introBg;
+      }
+
       if (hasPlayedInSpaNavigation) {
         onDone?.();
         return;
@@ -56,11 +60,11 @@ export function IntroPreloader({ heroRef, onDone }: IntroPreloaderProps = {}) {
         onDone?.();
       };
 
-      const topBlocks = topBlockRefs.current.filter(
-        (el): el is HTMLDivElement => Boolean(el && el.getBoundingClientRect().width > 0),
+      const topBlocks = topBlockRefs.current.filter((el): el is HTMLDivElement =>
+        Boolean(el && el.getBoundingClientRect().width > 0),
       );
-      const bottomBlocks = bottomBlockRefs.current.filter(
-        (el): el is HTMLDivElement => Boolean(el && el.getBoundingClientRect().width > 0),
+      const bottomBlocks = bottomBlockRefs.current.filter((el): el is HTMLDivElement =>
+        Boolean(el && el.getBoundingClientRect().width > 0),
       );
 
       // Animate Hero children (H1 + CTA) in staggered sequence for editorial depth.
@@ -173,14 +177,20 @@ export function IntroPreloader({ heroRef, onDone }: IntroPreloaderProps = {}) {
   return (
     <div
       ref={containerRef}
+      data-intro-preloader=""
       aria-hidden="true"
       className="pointer-events-auto fixed inset-0 z-50 overflow-hidden"
     >
       {/* Top curtain row */}
-      <div className="absolute inset-x-0 top-0 -ml-[2px] flex h-[51dvh] w-[calc(100%+4px)]">
+      <div
+        data-intro-curtain-row="top"
+        className="absolute inset-x-0 top-0 -ml-[2px] flex h-[51dvh] w-[calc(100%+4px)]"
+      >
         {colIndices.map((idx) => (
           <div
             key={`top-${idx}`}
+            data-intro-curtain-block=""
+            data-intro-hidden-mobile={idx >= MOBILE_VISIBLE_COLS ? "" : undefined}
             ref={(el) => {
               topBlockRefs.current[idx] = el;
             }}
@@ -192,10 +202,15 @@ export function IntroPreloader({ heroRef, onDone }: IntroPreloaderProps = {}) {
       </div>
 
       {/* Bottom curtain row */}
-      <div className="absolute inset-x-0 bottom-0 -ml-[2px] flex h-[51dvh] w-[calc(100%+4px)]">
+      <div
+        data-intro-curtain-row="bottom"
+        className="absolute inset-x-0 bottom-0 -ml-[2px] flex h-[51dvh] w-[calc(100%+4px)]"
+      >
         {colIndices.map((idx) => (
           <div
             key={`bottom-${idx}`}
+            data-intro-curtain-block=""
+            data-intro-hidden-mobile={idx >= MOBILE_VISIBLE_COLS ? "" : undefined}
             ref={(el) => {
               bottomBlockRefs.current[idx] = el;
             }}
@@ -207,19 +222,29 @@ export function IntroPreloader({ heroRef, onDone }: IntroPreloaderProps = {}) {
       </div>
 
       {/* Center logo: starts at 0.84 scale in initial DOM */}
-      <div className="pointer-events-none relative z-10 flex h-full w-full items-center justify-center">
+      <div
+        data-intro-logo-stage=""
+        className="pointer-events-none relative z-10 flex h-full w-full items-center justify-center"
+      >
         <div
           ref={logoWrapRef}
+          data-intro-logo-wrap=""
           className="relative inline-block will-change-transform"
           style={{ transform: "scale(0.84)" }}
         >
-          <BrandLogo className="text-brand-chalk/15 block h-auto w-44 md:w-64" />
+          <BrandLogo
+            data-intro-logo-dim=""
+            className="text-brand-chalk/15 block h-auto w-44 md:w-64"
+          />
           <div
             ref={brightLogoRef}
             className="absolute inset-0"
             style={{ clipPath: "inset(0% 100% 0% 0%)" }}
           >
-            <BrandLogo className="text-brand-chalk block h-auto w-44 md:w-64" />
+            <BrandLogo
+              data-intro-logo-bright=""
+              className="text-brand-chalk block h-auto w-44 md:w-64"
+            />
           </div>
         </div>
       </div>
