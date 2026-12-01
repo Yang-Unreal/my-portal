@@ -79,7 +79,7 @@ export function SourcingBriefDrawer({ open, initialSector, onClose }: SourcingBr
               <div className="border-border flex items-start justify-between border-b pb-6">
                 <div>
                   <p className="text-muted-foreground text-[11px] font-medium tracking-[0.2em] uppercase">
-                    LIMING · China Sourcing Brief
+                    Liming · China Sourcing Brief
                   </p>
                   <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
                     Outline your sourcing scope

@@ -49,3 +49,6 @@ tower-sessions.workspace = true
 name = "server"
 path = "src/main.rs"
 
+[target.'cfg(windows)'.dependencies]
+reqwest = { version = "0.13.3", default-features = false, features = ["native-tls"] }
+

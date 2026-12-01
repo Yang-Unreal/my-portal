@@ -162,6 +162,8 @@ export function IntroPreloader({ heroRef, onDone }: IntroPreloaderProps = {}) {
 
       return () => {
         cancelled = true;
+        introTl.kill();
+        revealTl.kill();
         if (timeoutId) clearTimeout(timeoutId);
       };
     },

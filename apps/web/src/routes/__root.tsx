@@ -13,9 +13,9 @@ import appCss from "../index.css?url";
 
 export type RouterAppContext = Record<string, never>;
 
-const SITE_TITLE = "LIMING — China Sourcing & Export Partner Since 2006";
+const SITE_TITLE = "Liming — China Sourcing & Export Partner Since 2006";
 const SITE_DESCRIPTION =
-  "LIMING is a China-based sourcing and export partner established in 2006, connecting buyers in Europe and South America with manufacturers across automobiles, motorcycles, machinery, furniture, and modular housing.";
+  "Liming is a China-based sourcing and export partner established in 2006, connecting buyers in Europe and South America with manufacturers across automobiles, motorcycles, machinery, furniture, and modular housing.";
 
 const CRITICAL_BASE_CSS = `
 html, body { background-color: #f4f4ed; margin: 0; }
@@ -24,7 +24,6 @@ html, body { background-color: #f4f4ed; margin: 0; }
 const CRITICAL_HOME_CSS = `
 html, body { background-color: #111112; margin: 0; }
 html:has([data-intro-preloader]), html:has([data-intro-preloader]) body { overflow: hidden !important; height: 100dvh; }
-[data-intro-preloader] { position: fixed; inset: 0; z-index: 50; overflow: hidden; pointer-events: auto; }
 [data-intro-curtain-row] { position: absolute; left: -2px; width: calc(100% + 4px); height: 51dvh; display: flex; }
 [data-intro-curtain-row="top"] { top: 0; }
 [data-intro-curtain-row="bottom"] { bottom: 0; }
@@ -65,7 +64,7 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
       },
       {
         property: "og:site_name",
-        content: "LIMING",
+        content: "Liming",
       },
       {
         property: "og:url",
@@ -156,7 +155,7 @@ function RootDocument() {
             __html: JSON.stringify({
               "@context": "https://schema.org",
               "@type": "WebSite",
-              name: "LIMING",
+              name: "Liming",
               url: "https://limingcn.com/",
             }),
           }}

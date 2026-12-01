@@ -19,7 +19,7 @@ export function HeroSection({ onOpenBrief }: HeroSectionProps) {
   };
 
   return (
-    <section aria-label="LIMING China Sourcing & Export Overview" className="w-full">
+    <section aria-label="Liming China Sourcing & Export Overview" className="w-full">
       {/* Upper Editorial Canvas — Warm Chalk */}
       <div className="bg-brand-chalk text-brand-visor">
         <div className="mx-auto max-w-360 px-5 pt-4 pb-12 sm:px-8 sm:pt-6 sm:pb-16 lg:px-12 lg:pb-20">
@@ -67,7 +67,7 @@ export function HeroSection({ onOpenBrief }: HeroSectionProps) {
               className="flex flex-col items-start gap-7 lg:col-span-4 lg:pb-1"
             >
               <p className="text-muted-foreground max-w-md text-[15px] leading-[1.65] sm:text-base">
-                Since 2006, LIMING has connected international buyers with Chinese manufacturers
+                Since 2006, Liming has connected international buyers with Chinese manufacturers
                 across vehicles, machinery, furniture, and modular housing—guided by local
                 knowledge, factory visits, and hands-on support.
               </p>

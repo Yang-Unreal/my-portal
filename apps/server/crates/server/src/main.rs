@@ -1,8 +1,11 @@
 mod database;
 mod auth;
 mod error;
+mod email;
+mod inquiries;
 mod projects;
 use axum::{routing::get, Router};
+use resend_rs::Resend;
 use tower_http::cors::CorsLayer;use sqlx::postgres::PgPoolOptions;
 use sqlx::PgPool;
 use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
@@ -10,6 +13,8 @@ use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
 #[derive(Clone)]
 pub struct AppState {
     pub db: PgPool,
+    pub resend: Option<Resend>,
+    pub rate_limiter: inquiries::InquiryRateLimiter,
 }
 
 /// CORS pinned to `CORS_ORIGIN` when set, permissive otherwise.
@@ -51,12 +56,38 @@ async fn main() -> anyhow::Result<()> {
     projects::ensure_schema(&pool).await?;
     tracing::info!("Demo schema ensured");
 
-    let state = AppState { db: pool.clone() };
+    let resend = match std::env::var("RESEND_API_KEY") {
+        Ok(key) if !key.trim().is_empty() => {
+            tracing::info!("Resend email client configured");
+            #[cfg(windows)]
+            let client = {
+                let http = reqwest::Client::builder()
+                    .tls_backend_native()
+                    .http1_only()
+                    .build()
+                    .expect("failed to build Windows native-tls reqwest client");
+                Resend::with_client(key.trim(), http)
+            };
+            #[cfg(not(windows))]
+            let client = Resend::new(key.trim());
+            Some(client)
+        }
+        _ => {
+            tracing::warn!("RESEND_API_KEY not set; inquiry email relay disabled");
+            None
+        }
+    };
+
+    let state = AppState {
+        db: pool.clone(),
+        resend,
+        rate_limiter: inquiries::InquiryRateLimiter::default(),
+    };
 
     // Build router with state
     let app = Router::new()
         .route("/health", get(projects::api_health))
-        .nest("/api", projects::router())
+        .nest("/api", projects::router().merge(inquiries::router()))
         .layer(cors_layer())
         .with_state(state);
 
