@@ -40,10 +40,6 @@ export function IntroPreloader({ heroRef, onDone }: IntroPreloaderProps = {}) {
 
   useGSAP(
     () => {
-      if (typeof document !== "undefined") {
-        delete document.documentElement.dataset.introBg;
-      }
-
       if (hasPlayedInSpaNavigation) {
         onDone?.();
         return;
@@ -184,7 +180,7 @@ export function IntroPreloader({ heroRef, onDone }: IntroPreloaderProps = {}) {
       {/* Top curtain row */}
       <div
         data-intro-curtain-row="top"
-        className="absolute inset-x-0 top-0 -ml-[2px] flex h-[51dvh] w-[calc(100%+4px)]"
+        className="absolute inset-x-0 top-0 -ml-0.5 flex h-[51dvh] w-[calc(100%+4px)]"
       >
         {colIndices.map((idx) => (
           <div
@@ -204,7 +200,7 @@ export function IntroPreloader({ heroRef, onDone }: IntroPreloaderProps = {}) {
       {/* Bottom curtain row */}
       <div
         data-intro-curtain-row="bottom"
-        className="absolute inset-x-0 bottom-0 -ml-[2px] flex h-[51dvh] w-[calc(100%+4px)]"
+        className="absolute inset-x-0 bottom-0 -ml-0.5 flex h-[51dvh] w-[calc(100%+4px)]"
       >
         {colIndices.map((idx) => (
           <div

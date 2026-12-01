@@ -63,9 +63,7 @@ const COLUMNS = [
   }),
   columnHelper.accessor("description", {
     header: "描述",
-    cell: (info) => (
-      <span className="text-muted-foreground text-xs">{info.getValue() || "—"}</span>
-    ),
+    cell: (info) => <span className="text-muted-foreground text-xs">{info.getValue() || "—"}</span>,
   }),
   columnHelper.accessor("status", {
     header: "状态",
@@ -366,10 +364,7 @@ function Demo() {
                           >
                             {header.isPlaceholder
                               ? null
-                              : flexRender(
-                                  header.column.columnDef.header,
-                                  header.getContext(),
-                                )}
+                              : flexRender(header.column.columnDef.header, header.getContext())}
                           </th>
                         ))}
                       </tr>

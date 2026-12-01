@@ -26,7 +26,7 @@
       "!**/wrangler.jsonc",
       "!**/.source",
       "!**/convex/_generated",
-      "!apps/server/target/**"
+      "!apps/server/target"
     ]
   },
   "formatter": {

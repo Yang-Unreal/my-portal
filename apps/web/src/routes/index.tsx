@@ -49,7 +49,7 @@ function HomeComponent() {
         </div>
       </main>
 
-<footer className="flex w-full flex-col gap-3 px-5 pb-5 sm:flex-row sm:items-end sm:justify-between md:px-6 md:pb-7">
+      <footer className="flex w-full flex-col gap-3 px-5 pb-5 sm:flex-row sm:items-end sm:justify-between md:px-6 md:pb-7">
         <div className="flex flex-col gap-0.5 md:gap-1">
           <span className="text-muted-foreground text-[11px] tracking-[0.14em] uppercase md:text-xs">
             20 YEARS · CHINA SOURCING &amp; EXPORT

@@ -1,4 +1,10 @@
-import { createRootRouteWithContext, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
+import {
+  createRootRouteWithContext,
+  HeadContent,
+  Outlet,
+  Scripts,
+  useRouterState,
+} from "@tanstack/react-router";
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 import { Providers } from "@/components/providers";
 import { Toaster } from "@/components/ui/sonner";
@@ -11,9 +17,13 @@ const SITE_TITLE = "LIMING — China Sourcing & Export Partner Since 2006";
 const SITE_DESCRIPTION =
   "LIMING is a China-based sourcing and export partner established in 2006, connecting buyers in Europe and South America with manufacturers across automobiles, motorcycles, machinery, furniture, and modular housing.";
 
-const CRITICAL_CSS = `
+const CRITICAL_BASE_CSS = `
 html, body { background-color: #f4f4ed; margin: 0; }
-html[data-intro-bg="dark"], html[data-intro-bg="dark"] body { background-color: #111112; }
+`.trim();
+
+const CRITICAL_HOME_CSS = `
+html, body { background-color: #111112; margin: 0; }
+html:has([data-intro-preloader]), html:has([data-intro-preloader]) body { overflow: hidden !important; height: 100dvh; }
 [data-intro-preloader] { position: fixed; inset: 0; z-index: 50; overflow: hidden; pointer-events: auto; }
 [data-intro-curtain-row] { position: absolute; left: -2px; width: calc(100% + 4px); height: 51dvh; display: flex; }
 [data-intro-curtain-row="top"] { top: 0; }
@@ -126,20 +136,18 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
 });
 
 function RootDocument() {
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const isHome = pathname === "/";
+
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en">
       <head>
         <style
-          // biome-ignore lint/security/noDangerouslySetInnerHtml: Critical inline CSS to prevent pre-stylesheet FOUC
-          dangerouslySetInnerHTML={{ __html: CRITICAL_CSS }}
-        />
-        <script
-          // biome-ignore lint/security/noDangerouslySetInnerHtml: Prevent cold-cache white flash on root preloader
-          dangerouslySetInnerHTML={{
-            __html:
-              'if(window.location.pathname==="/"){document.documentElement.dataset.introBg="dark";}',
-          }}
-        />
+          href={isHome ? "liming-critical-home" : "liming-critical-base"}
+          precedence="critical"
+        >
+          {isHome ? CRITICAL_HOME_CSS : CRITICAL_BASE_CSS}
+        </style>
         <HeadContent />
         <script
           type="application/ld+json"
