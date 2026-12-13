@@ -1,6 +1,6 @@
+import solid from "@solidjs/vite-plugin";
 import tailwindcss from "@tailwindcss/vite";
-import { tanstackStart } from "@tanstack/react-start/plugin/vite";
-import viteReact from "@vitejs/plugin-react";
+import { tanstackStart } from "@tanstack/solid-start/plugin/vite";
 import { nitro } from "nitro/vite";
 import { defineConfig } from "vite";
 import tsconfigPaths from "vite-tsconfig-paths";
@@ -10,8 +10,9 @@ export default defineConfig(({ command }) => {
     tsconfigPaths(),
     tailwindcss(),
     tanstackStart(),
+    // Solid's compiler must run after Start's plugin.
+    solid({ ssr: true }),
     ...(command === "build" ? [nitro()] : []),
-    viteReact(),
   ];
 
   return {
@@ -30,7 +31,7 @@ export default defineConfig(({ command }) => {
         build: {
           // Rolldown can split the server bundle into chunks that import each other; keep module
           // evaluation in source order so top-level createMiddleware/createServerFn calls never
-          // run before @tanstack/react-start has initialized.
+          // run before @tanstack/solid-start has initialized.
           rolldownOptions: { output: { strictExecutionOrder: true } },
         },
       },

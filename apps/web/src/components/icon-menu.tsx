@@ -1,20 +1,20 @@
-import type * as React from "react";
+import type { JSX } from "@solidjs/web";
 
-interface IconMenuProps extends React.SVGProps<SVGSVGElement> {
-  size?: number | string;
-}
+type IconMenuProps = JSX.SvgSVGAttributes<SVGSVGElement> & { size?: number | string };
 
-export function IconMenu({ size, ...props }: IconMenuProps) {
+export function IconMenu(props: IconMenuProps) {
+  const size = () => props.size ?? 24;
+
   return (
     <svg
-      width={size}
-      height={size}
+      width={size()}
+      height={size()}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
+      stroke-width="1.75"
+      stroke-linecap="round"
+      stroke-linejoin="round"
       {...props}
     >
       <title>Menu</title>

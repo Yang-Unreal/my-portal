@@ -1,11 +1,11 @@
+import type { JSX } from "@solidjs/web";
+import { HydrationScript } from "@solidjs/web";
 import {
   createRootRouteWithContext,
   HeadContent,
-  Outlet,
   Scripts,
   useRouterState,
-} from "@tanstack/react-router";
-import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
+} from "@tanstack/solid-router";
 import { Providers } from "@/components/providers";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -16,6 +16,15 @@ export type RouterAppContext = Record<string, never>;
 const SITE_TITLE = "Liming — China Sourcing & Export Partner Since 2006";
 const SITE_DESCRIPTION =
   "Liming is a China-based sourcing and export partner established in 2006, connecting buyers in Europe and South America with manufacturers across automobiles, motorcycles, machinery, furniture, and modular housing.";
+
+function RouteError() {
+  return (
+    <div class="text-destructive p-6">
+      <h1>Route Error</h1>
+      <p>An unexpected error occurred while rendering this route.</p>
+    </div>
+  );
+}
 
 const CRITICAL_BASE_CSS = `
 html, body { background-color: #f4f4ed; margin: 0; }
@@ -131,45 +140,36 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
     ],
   }),
 
-  component: RootDocument,
+  shellComponent: RootDocument,
+  errorComponent: RouteError,
 });
 
-function RootDocument() {
+function RootDocument(props: { children: JSX.Element }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const isHome = pathname === "/";
+  const isHome = () => pathname() === "/";
 
   return (
     <html lang="en">
       <head>
-        <style
-          href={isHome ? "liming-critical-home" : "liming-critical-base"}
-          precedence="critical"
-        >
-          {isHome ? CRITICAL_HOME_CSS : CRITICAL_BASE_CSS}
-        </style>
+        <HydrationScript />
+        <style>{isHome() ? CRITICAL_HOME_CSS : CRITICAL_BASE_CSS}</style>
         <HeadContent />
         <script
           type="application/ld+json"
-          // biome-ignore lint/security/noDangerouslySetInnerHtml: Static schema.org WebSite JSON-LD
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "WebSite",
-              name: "Liming",
-              url: "https://limingcn.com/",
-            }),
-          }}
+          innerHTML={JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "WebSite",
+            name: "Liming",
+            url: "https://limingcn.com/",
+          })}
         />
       </head>
       <body>
-        <div className="bg-background text-foreground flex min-h-dvh flex-col">
-          <Providers>
-            <Outlet />
-          </Providers>
+        <div class="bg-background text-foreground flex min-h-dvh flex-col">
+          <Providers>{props.children}</Providers>
         </div>
         <Toaster richColors />
 
-        <TanStackRouterDevtools position="bottom-left" />
         <Scripts />
       </body>
     </html>

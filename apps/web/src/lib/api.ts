@@ -29,7 +29,7 @@ export async function api<T>(input: RequestInfo | URL, init?: RequestInit): Prom
     } else if (res.headers.get("content-type")?.includes("text/html")) {
       message = `请求失败 (HTTP ${res.status})`;
     } else {
-      message = text.length > 200 ? text.slice(0, 200) + "…" : text;
+      message = text.length > 200 ? `${text.slice(0, 200)}…` : text;
     }
     throw new Error(message);
   }
