@@ -1,8 +1,6 @@
-"use client";
-
-import { ArrowRight, Check, Copy, Loader2, Mail, MessageCircle } from "lucide-react";
-import { type FormEvent, useState } from "react";
-import { toast } from "sonner";
+import { createMemo, createSignal, For, Show } from "solid-js";
+import { toast } from "solid-sonner";
+import { ArrowRight, Check, Copy, Loader2, Mail, MessageCircle } from "@/components/icons";
 import { buttonVariants } from "@/components/ui/button";
 import {
   buildWhatsAppUrl,
@@ -18,17 +16,23 @@ interface InquiryPanelProps {
   onActionComplete?: () => void;
 }
 
-export function InquiryPanel({ defaultSector = null, onActionComplete }: InquiryPanelProps) {
-  const [sectorId, setSectorId] = useState<SectorId | null>(defaultSector);
-  const [factoryVisit, setFactoryVisit] = useState(false);
-  const [note, setNote] = useState("");
-  const [buyerEmail, setBuyerEmail] = useState("");
-  const [website, setWebsite] = useState("");
-  const [sending, setSending] = useState(false);
-  const [sentToEmail, setSentToEmail] = useState<string | null>(null);
-  const [copiedEmail, setCopiedEmail] = useState(false);
+export function InquiryPanel(props: InquiryPanelProps) {
+  const [sectorId, setSectorId] = createSignal<SectorId | null>(() => props.defaultSector ?? null);
+  const [factoryVisit, setFactoryVisit] = createSignal(false);
+  const [note, setNote] = createSignal("");
+  const [buyerEmail, setBuyerEmail] = createSignal("");
+  const [website, setWebsite] = createSignal("");
+  const [sending, setSending] = createSignal(false);
+  const [sentToEmail, setSentToEmail] = createSignal<string | null>(null);
+  const [copiedEmail, setCopiedEmail] = createSignal(false);
 
-  const whatsAppUrl = buildWhatsAppUrl({ sectorId, factoryVisit, note });
+  const whatsAppUrl = createMemo(() =>
+    buildWhatsAppUrl({
+      sectorId: sectorId(),
+      factoryVisit: factoryVisit(),
+      note: note(),
+    }),
+  );
 
   const handleCopyEmail = async () => {
     try {
@@ -41,10 +45,10 @@ export function InquiryPanel({ defaultSector = null, onActionComplete }: Inquiry
     }
   };
 
-  const handleSendEmail = async (e: FormEvent<HTMLFormElement>) => {
+  const handleSendEmail = async (e: SubmitEvent) => {
     e.preventDefault();
-    const trimmedEmail = buyerEmail.trim();
-    if (!trimmedEmail || sending) return;
+    const trimmedEmail = buyerEmail().trim();
+    if (!trimmedEmail || sending()) return;
 
     setSending(true);
     try {
@@ -53,10 +57,10 @@ export function InquiryPanel({ defaultSector = null, onActionComplete }: Inquiry
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           email: trimmedEmail,
-          sector: getSectorLabel(sectorId),
-          factory_visit: factoryVisit,
-          note: note.trim() || undefined,
-          website: website || undefined,
+          sector: getSectorLabel(sectorId()),
+          factory_visit: factoryVisit(),
+          note: note().trim() || undefined,
+          website: website() || undefined,
         }),
       });
 
@@ -81,35 +85,36 @@ export function InquiryPanel({ defaultSector = null, onActionComplete }: Inquiry
   };
 
   return (
-    <div className="flex flex-col gap-4">
+    <div class="flex flex-col gap-4">
       <div>
-        <div className="flex items-center justify-between">
-          <span className="text-brand-visor text-xs font-semibold tracking-wide uppercase">
+        <div class="flex items-center justify-between">
+          <span class="text-brand-visor text-xs font-semibold tracking-wide uppercase">
             1. Select Sector
           </span>
-          <span className="text-muted-foreground text-[11px]">Optional</span>
+          <span class="text-muted-foreground text-[11px]">Optional</span>
         </div>
 
-        <div className="mt-2 flex flex-wrap gap-1.5">
-          {SECTORS.map((sector) => {
-            const active = sectorId === sector.id;
-            return (
-              <button
-                key={sector.id}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setSectorId((prev) => (prev === sector.id ? null : sector.id))}
-                className={cn(
-                  "rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors",
-                  active
-                    ? "border-brand-visor bg-brand-visor text-brand-chalk font-semibold"
-                    : "border-brand-visor/15 bg-card text-brand-visor/80 hover:border-brand-visor/40 hover:text-brand-visor",
-                )}
-              >
-                {sector.label}
-              </button>
-            );
-          })}
+        <div class="mt-2 flex flex-wrap gap-1.5">
+          <For each={SECTORS}>
+            {(sector) => {
+              const active = () => sectorId() === sector.id;
+              return (
+                <button
+                  type="button"
+                  aria-pressed={active() ? "true" : "false"}
+                  onClick={() => setSectorId((prev) => (prev === sector.id ? null : sector.id))}
+                  class={cn(
+                    "rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors",
+                    active()
+                      ? "border-brand-visor bg-brand-visor text-brand-chalk font-semibold"
+                      : "border-brand-visor/15 bg-card text-brand-visor/80 hover:border-brand-visor/40 hover:text-brand-visor",
+                  )}
+                >
+                  {sector.label}
+                </button>
+              );
+            }}
+          </For>
         </div>
       </div>
 
@@ -117,34 +122,34 @@ export function InquiryPanel({ defaultSector = null, onActionComplete }: Inquiry
         <button
           type="button"
           role="switch"
-          aria-checked={factoryVisit}
+          aria-checked={factoryVisit() ? "true" : "false"}
           onClick={() => setFactoryVisit((prev) => !prev)}
-          className={cn(
+          class={cn(
             "flex w-full items-center justify-between gap-3 rounded-lg border px-3.5 py-2.5 text-left transition-colors",
-            factoryVisit
+            factoryVisit()
               ? "border-brand-visor bg-brand-visor/[0.04]"
               : "border-brand-visor/15 bg-card hover:border-brand-visor/35",
           )}
         >
           <div>
-            <p className="text-brand-visor text-xs font-semibold">
+            <p class="text-brand-visor text-xs font-semibold">
               Planning an on-site factory visit in China
             </p>
-            <p className="text-muted-foreground mt-0.5 text-[11px]">
+            <p class="text-muted-foreground mt-0.5 text-[11px]">
               We personally accompany buyers to verified factories.
             </p>
           </div>
           <span
             aria-hidden="true"
-            className={cn(
+            class={cn(
               "flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors",
-              factoryVisit ? "bg-brand-visor justify-end" : "bg-brand-visor/15 justify-start",
+              factoryVisit() ? "bg-brand-visor justify-end" : "bg-brand-visor/15 justify-start",
             )}
           >
             <span
-              className={cn(
+              class={cn(
                 "h-4 w-4 rounded-full transition-colors",
-                factoryVisit ? "bg-brand-signal" : "bg-card",
+                factoryVisit() ? "bg-brand-signal" : "bg-card",
               )}
             />
           </span>
@@ -153,113 +158,112 @@ export function InquiryPanel({ defaultSector = null, onActionComplete }: Inquiry
 
       <div>
         <label
-          htmlFor="inquiry-note"
-          className="text-brand-visor block text-xs font-semibold tracking-wide uppercase"
+          for="inquiry-note"
+          class="text-brand-visor block text-xs font-semibold tracking-wide uppercase"
         >
-          2. Brief Details <span className="text-muted-foreground font-normal">(Optional)</span>
+          2. Brief Details <span class="text-muted-foreground font-normal">(Optional)</span>
         </label>
         <textarea
           id="inquiry-note"
           rows={2}
-          value={note}
-          onChange={(e) => setNote(e.target.value)}
+          value={note()}
+          onInput={(e) => setNote(e.currentTarget.value)}
           placeholder="e.g. Target model, quantity, or destination port/country"
-          className="border-brand-visor/15 bg-card text-brand-visor placeholder:text-muted-foreground focus:border-brand-visor mt-2 w-full resize-none rounded-lg border px-3 py-2 text-sm transition-colors focus:outline-none"
+          class="border-brand-visor/15 bg-card text-brand-visor placeholder:text-muted-foreground focus:border-brand-visor mt-2 w-full resize-none rounded-lg border px-3 py-2 text-sm transition-colors focus:outline-none"
         />
       </div>
 
-      <div className="flex flex-col gap-2.5 pt-1">
+      <div class="flex flex-col gap-2.5 pt-1">
         <a
-          href={whatsAppUrl}
+          href={whatsAppUrl()}
           target="_blank"
           rel="noopener noreferrer"
-          onClick={onActionComplete}
-          className={cn(
+          onClick={() => props.onActionComplete?.()}
+          class={cn(
             buttonVariants({ variant: "signal" }),
             "h-11 w-full rounded-lg text-sm font-semibold",
           )}
         >
-          <MessageCircle className="mr-1.5 h-4 w-4" aria-hidden="true" />
+          <MessageCircle class="mr-1.5 h-4 w-4" aria-hidden="true" />
           Chat on WhatsApp
-          <ArrowRight className="ml-1.5 h-4 w-4" aria-hidden="true" />
+          <ArrowRight class="ml-1.5 h-4 w-4" aria-hidden="true" />
         </a>
 
-        <div className="relative flex items-center py-0.5">
-          <div className="border-brand-visor/10 flex-grow border-t" />
-          <span className="text-muted-foreground px-3 text-[11px] tracking-wider uppercase">
+        <div class="relative flex items-center py-0.5">
+          <div class="border-brand-visor/10 grow border-t" />
+          <span class="text-muted-foreground px-3 text-[11px] tracking-wider uppercase">
             Or send directly by email
           </span>
-          <div className="border-brand-visor/10 flex-grow border-t" />
+          <div class="border-brand-visor/10 grow border-t" />
         </div>
 
-        {sentToEmail ? (
-          <div className="border-brand-olive-accent/30 bg-brand-olive-accent/8 rounded-lg border px-4 py-3 text-xs">
-            <p className="text-brand-visor font-semibold">Inquiry sent to {SITE_CONTACT.email}</p>
-            <p className="text-brand-visor/75 mt-0.5">
-              We will reply to <span className="font-medium">{sentToEmail}</span> shortly.
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                setSentToEmail(null);
-                setBuyerEmail("");
-              }}
-              className="text-brand-olive-accent mt-2 font-semibold underline underline-offset-2"
-            >
-              Send another email inquiry
-            </button>
-          </div>
-        ) : (
-          <form onSubmit={handleSendEmail} className="flex flex-col gap-2 sm:flex-row">
-            <input
-              type="text"
-              tabIndex={-1}
-              autoComplete="off"
-              aria-hidden="true"
-              value={website}
-              onChange={(e) => setWebsite(e.target.value)}
-              className="hidden"
-            />
-            <input
-              type="email"
-              required
-              value={buyerEmail}
-              onChange={(e) => setBuyerEmail(e.target.value)}
-              placeholder="your@company.com"
-              aria-label="Your email address"
-              className="border-brand-visor/15 bg-card text-brand-visor placeholder:text-muted-foreground focus:border-brand-visor h-10 flex-1 rounded-lg border px-3 text-sm transition-colors focus:outline-none"
-            />
-            <button
-              type="submit"
-              disabled={sending}
-              className="bg-brand-visor text-brand-chalk hover:bg-brand-olive inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-lg px-4 text-xs font-semibold transition-colors disabled:opacity-50"
-            >
-              {sending ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-              ) : (
-                <Mail className="h-3.5 w-3.5" aria-hidden="true" />
-              )}
-              {sending ? "Sending..." : "Send Email"}
-            </button>
-          </form>
-        )}
+        <Show
+          when={sentToEmail()}
+          fallback={
+            <form onSubmit={handleSendEmail} class="flex flex-col gap-2 sm:flex-row">
+              <div aria-hidden="true" class="hidden">
+                <input
+                  type="text"
+                  tabindex={-1}
+                  autocomplete="off"
+                  value={website()}
+                  onInput={(e) => setWebsite(e.currentTarget.value)}
+                />
+              </div>
+              <input
+                type="email"
+                required
+                value={buyerEmail()}
+                onInput={(e) => setBuyerEmail(e.currentTarget.value)}
+                placeholder="your@company.com"
+                aria-label="Your email address"
+                class="border-brand-visor/15 bg-card text-brand-visor placeholder:text-muted-foreground focus:border-brand-visor h-10 flex-1 rounded-lg border px-3 text-sm transition-colors focus:outline-none"
+              />
+              <button
+                type="submit"
+                disabled={sending()}
+                class="bg-brand-visor text-brand-chalk hover:bg-brand-olive inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-lg px-4 text-xs font-semibold transition-colors disabled:opacity-50"
+              >
+                <Show when={sending()} fallback={<Mail class="h-3.5 w-3.5" aria-hidden="true" />}>
+                  <Loader2 class="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                </Show>
+                {sending() ? "Sending..." : "Send Email"}
+              </button>
+            </form>
+          }
+        >
+          {(email) => (
+            <div class="border-brand-olive-accent/30 bg-brand-olive-accent/8 rounded-lg border px-4 py-3 text-xs">
+              <p class="text-brand-visor font-semibold">Inquiry sent to {SITE_CONTACT.email}</p>
+              <p class="text-brand-visor/75 mt-0.5">
+                We will reply to <span class="font-medium">{email()}</span> shortly.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setSentToEmail(null);
+                  setBuyerEmail("");
+                }}
+                class="text-brand-olive-accent mt-2 font-semibold underline underline-offset-2"
+              >
+                Send another email inquiry
+              </button>
+            </div>
+          )}
+        </Show>
       </div>
 
-      <div className="flex items-center justify-center gap-2 pt-0.5 text-[11px]">
-        <span className="text-muted-foreground">
-          Prefer emailing yourself? {SITE_CONTACT.email}
-        </span>
+      <div class="flex items-center justify-center gap-2 pt-0.5 text-[11px]">
+        <span class="text-muted-foreground">Prefer emailing yourself? {SITE_CONTACT.email}</span>
         <button
           type="button"
           onClick={handleCopyEmail}
-          className="text-brand-visor hover:text-brand-olive-accent inline-flex items-center gap-1 font-medium underline underline-offset-2 transition-colors"
+          class="text-brand-visor hover:text-brand-olive-accent inline-flex items-center gap-1 font-medium underline underline-offset-2 transition-colors"
         >
-          {copiedEmail ? (
-            <Check className="text-brand-olive-accent h-3 w-3" aria-hidden="true" />
-          ) : (
-            <Copy className="h-3 w-3" aria-hidden="true" />
-          )}
-          {copiedEmail ? "Copied" : "Copy"}
+          <Show when={copiedEmail()} fallback={<Copy class="h-3 w-3" aria-hidden="true" />}>
+            <Check class="text-brand-olive-accent h-3 w-3" aria-hidden="true" />
+          </Show>
+          {copiedEmail() ? "Copied" : "Copy"}
         </button>
       </div>
     </div>

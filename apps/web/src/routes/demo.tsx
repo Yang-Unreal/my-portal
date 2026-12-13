@@ -1,19 +1,10 @@
-"use client";
-
-import { useForm } from "@tanstack/react-form";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createFileRoute, Link } from "@tanstack/react-router";
-import {
-  createColumnHelper,
-  flexRender,
-  getCoreRowModel,
-  useReactTable,
-} from "@tanstack/react-table";
-import { useEffect, useState } from "react";
-import { toast } from "sonner";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/solid-query";
+import { createFileRoute, Link } from "@tanstack/solid-router";
+import { createMemo, createSignal, For, Show } from "solid-js";
+import { toast } from "solid-sonner";
 import { z } from "zod";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -43,57 +34,20 @@ type UpdateProjectPatch = {
   status?: "active" | "completed";
 };
 
+const EMPTY_PROJECTS: Project[] = [];
+
 const statusLabel = (status: string) => (status === "completed" ? "已完成" : "进行中");
-const statusVariant = (status: string) => (status === "completed" ? "secondary" : "default");
+const statusVariant = (status: string): "secondary" | "default" =>
+  status === "completed" ? "secondary" : "default";
 
-const columnHelper = createColumnHelper<Project>();
-
-const COLUMNS = [
-  columnHelper.accessor("id", {
-    header: "ID",
-    cell: (info) => (
-      <span className="text-muted-foreground font-mono text-xs">
-        {info.getValue().toString().slice(0, 8)}…
-      </span>
-    ),
-  }),
-  columnHelper.accessor("name", {
-    header: "项目名称",
-    cell: (info) => <span className="font-medium">{info.getValue()}</span>,
-  }),
-  columnHelper.accessor("description", {
-    header: "描述",
-    cell: (info) => <span className="text-muted-foreground text-xs">{info.getValue() || "—"}</span>,
-  }),
-  columnHelper.accessor("status", {
-    header: "状态",
-    cell: (info) => (
-      <Badge variant={statusVariant(info.getValue())}>{statusLabel(info.getValue())}</Badge>
-    ),
-  }),
-  columnHelper.accessor("created_at", {
-    header: "创建时间",
-    cell: (info) => (
-      <span className="text-muted-foreground text-xs">
-        {new Date(info.getValue()).toLocaleString()}
-      </span>
-    ),
-  }),
-  columnHelper.display({
-    id: "actions",
-    header: "操作",
-    cell: (info) => <ProjectActions project={info.row.original} />,
-  }),
-];
-
-function ProjectActions({ project }: { project: Project }) {
-  const [editing, setEditing] = useState(false);
-  const [editName, setEditName] = useState(project.name);
+function ProjectActions(props: { project: Project }) {
+  const [editing, setEditing] = createSignal(false);
+  const [editName, setEditName] = createSignal(props.project.name);
   const queryClient = useQueryClient();
 
-  const updateMutation = useMutation({
+  const updateMutation = useMutation(() => ({
     mutationFn: async (patch: UpdateProjectPatch) => {
-      await api<Project>(`/api/projects/${project.id}`, {
+      await api<Project>(`/api/projects/${props.project.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(patch),
@@ -105,55 +59,59 @@ function ProjectActions({ project }: { project: Project }) {
       toast.success("更新成功");
     },
     onError: (err: unknown) => toast.error(`更新失败：${err}`),
-  });
+  }));
 
-  const deleteMutation = useMutation({
+  const deleteMutation = useMutation(() => ({
     mutationFn: async () => {
-      await api<unknown>(`/api/projects/${project.id}`, { method: "DELETE" });
+      await api<unknown>(`/api/projects/${props.project.id}`, { method: "DELETE" });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["projects"] });
+      void queryClient.invalidateQueries({ queryKey: ["projects"] });
       toast.success("删除成功");
     },
     onError: (err: unknown) => toast.error(`删除失败：${err}`),
-  });
+  }));
 
   const toggleStatus = () => {
-    const next: "active" | "completed" = project.status === "active" ? "completed" : "active";
-    updateMutation.mutate({ status: next });
+    const next: "active" | "completed" = props.project.status === "active" ? "completed" : "active";
+    void updateMutation.mutate({ status: next });
   };
 
   const saveName = () => {
-    if (editName.trim() === "") {
+    const trimmed = editName().trim();
+    if (trimmed === "") {
       toast.error("名称不能为空");
       return;
     }
-    updateMutation.mutate({ name: editName.trim() });
+    void updateMutation.mutate({ name: trimmed });
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      {!editing ? (
-        <Button
-          size="xs"
-          variant="outline"
-          onClick={() => {
-            setEditName(project.name);
-            setEditing(true);
-          }}
-        >
-          编辑名称
-        </Button>
-      ) : (
-        <div className="flex items-center gap-2">
+    <div class="flex flex-wrap items-center gap-2">
+      <Show
+        when={editing()}
+        fallback={
+          <Button
+            size="xs"
+            variant="outline"
+            onClick={() => {
+              setEditName(props.project.name);
+              setEditing(true);
+            }}
+          >
+            编辑名称
+          </Button>
+        }
+      >
+        <div class="flex items-center gap-2">
           <Input
-            value={editName}
-            onChange={(e) => setEditName(e.currentTarget.value)}
+            value={editName()}
+            onInput={(e) => setEditName(e.currentTarget.value)}
             onKeyDown={(e) => {
               if (e.key === "Enter") saveName();
               if (e.key === "Escape") setEditing(false);
             }}
-            className="h-7 min-w-[140px] text-xs"
+            class="h-7 min-w-[140px] text-xs"
           />
           <Button size="xs" onClick={saveName} disabled={updateMutation.isPending}>
             保存
@@ -162,22 +120,22 @@ function ProjectActions({ project }: { project: Project }) {
             取消
           </Button>
         </div>
-      )}
+      </Show>
       <Button
         size="xs"
         variant="outline"
         onClick={toggleStatus}
         disabled={updateMutation.isPending}
       >
-        {project.status === "active" ? "标记完成" : "标记活跃"}
+        {props.project.status === "active" ? "标记完成" : "标记活跃"}
       </Button>
       <Button
         size="xs"
         variant="destructive"
         disabled={deleteMutation.isPending}
         onClick={() => {
-          if (window.confirm(`确定删除项目“${project.name}”吗？`)) {
-            deleteMutation.mutate();
+          if (window.confirm(`确定删除项目“${props.project.name}”吗？`)) {
+            void deleteMutation.mutate();
           }
         }}
       >
@@ -188,30 +146,23 @@ function ProjectActions({ project }: { project: Project }) {
 }
 
 function Demo() {
-  "use no memo";
-
-  const [mounted, setMounted] = useState(false);
-  const [, forceRender] = useState(0);
+  const [name, setName] = createSignal("");
+  const [description, setDescription] = createSignal("");
+  const [nameError, setNameError] = createSignal<string | null>(null);
   const queryClient = useQueryClient();
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  const healthQuery = useQuery({
+  const healthQuery = useQuery(() => ({
     queryKey: ["health"],
     queryFn: async () => api<{ status: string; database: string }>("/api/health"),
-    enabled: mounted,
     retry: 1,
-  });
+  }));
 
-  const projectsQuery = useQuery({
+  const projectsQuery = useQuery(() => ({
     queryKey: ["projects"],
     queryFn: async () => api<Project[]>("/api/projects"),
-    enabled: mounted,
-  });
+  }));
 
-  const createMutation = useMutation({
+  const createMutation = useMutation(() => ({
     mutationFn: async (data: ProjectFormData) => {
       await api<Project>("/api/projects", {
         method: "POST",
@@ -224,113 +175,86 @@ function Demo() {
     },
     onSuccess: async () => {
       await queryClient.refetchQueries({ queryKey: ["projects"] });
+      setName("");
+      setDescription("");
       toast.success("创建成功");
     },
     onError: (err: unknown) => toast.error(`创建失败：${err}`),
-  });
+  }));
 
-  const form = useForm({
-    defaultValues: { name: "", description: "" },
-    validators: {
-      onSubmit: ({ value, formApi }) => {
-        const result = projectSchema.safeParse(value);
-        if (!result.success) {
-          const errorMap: Record<string, unknown[]> = {};
-          for (const issue of result.error.issues) {
-            const key = issue.path.join(".");
-            if (!errorMap[key]) {
-              errorMap[key] = [];
-            }
-            errorMap[key] = [...(errorMap[key] ?? []), { message: issue.message }];
-          }
-          formApi.setErrorMap(errorMap);
-          return;
-        }
-        formApi.setErrorMap({});
-      },
-    },
-    onSubmit: async ({ value, formApi }) => {
-      try {
-        await createMutation.mutateAsync(value);
-        formApi.reset();
-      } catch {
-        // 错误提示已在 createMutation.onError 中处理
-      }
-    },
-  });
+  const projects = createMemo<Project[]>(() => projectsQuery.data ?? EMPTY_PROJECTS);
 
-  useEffect(() => {
-    const sub = form.store.subscribe(() => forceRender((n) => n + 1));
-    return () => sub.unsubscribe();
-  }, [form]);
+  const databaseConnected = () => healthQuery.data?.database === "connected";
+  const healthPending = () => healthQuery.isPending;
+  const healthMessage = () =>
+    healthPending()
+      ? "检查中…"
+      : databaseConnected()
+        ? "后端连接正常 · 数据库已连接"
+        : "后端未连接";
+  const isLoading = () => healthQuery.isPending || projectsQuery.isPending;
 
-  const isLoading = !mounted || healthQuery.isLoading || projectsQuery.isLoading;
-  const health = healthQuery.data;
-  const projects: Project[] = projectsQuery.data ?? [];
-  const databaseConnected = health?.database === "connected";
-  const healthMessage = databaseConnected
-    ? "后端连接正常 · 数据库已连接"
-    : (healthQuery.error?.message ?? health?.status ?? "检查中…");
-
-  const nameFieldError = (form.getFieldMeta("name")?.errors?.[0] as { message: string } | undefined)
-    ?.message;
-
-  const table = useReactTable<Project>({
-    columns: COLUMNS,
-    data: projects,
-    getCoreRowModel: getCoreRowModel(),
-  });
+  const handleCreate = (event: SubmitEvent) => {
+    event.preventDefault();
+    const result = projectSchema.safeParse({ name: name(), description: description() });
+    if (!result.success) {
+      const issue = result.error.issues.find((item) => item.path[0] === "name");
+      setNameError(issue?.message ?? "输入无效");
+      return;
+    }
+    setNameError(null);
+    void createMutation.mutate(result.data);
+  };
 
   return (
-    <div className="mx-auto max-w-5xl px-6 py-8">
-      <div className="mb-6 flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
-        <div className="flex items-center gap-2">
-          <span className="text-muted-foreground text-xs font-medium">后端状态</span>
-          <Badge variant={databaseConnected ? "secondary" : "destructive"}>{healthMessage}</Badge>
-          {healthQuery.error && (
-            <span className="text-destructive text-xs">{healthQuery.error.message}</span>
-          )}
+    <div class="mx-auto max-w-5xl px-6 py-8">
+      <div class="mb-6 flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+        <div class="flex items-center gap-2">
+          <span class="text-muted-foreground text-xs font-medium">后端状态</span>
+          <Badge
+            variant={
+              databaseConnected() ? "secondary" : healthQuery.isError ? "destructive" : "secondary"
+            }
+          >
+            {healthMessage()}
+          </Badge>
+          <Show when={healthQuery.error}>
+            {(error) => <span class="text-destructive text-xs">{error().message}</span>}
+          </Show>
         </div>
-        <Link to="/">
-          <Button variant="outline">← 返回首页</Button>
+        <Link to="/" class={buttonVariants({ variant: "outline" })}>
+          ← 返回首页
         </Link>
       </div>
 
-      <div className="grid gap-4">
-        <Card className="col-span-1 lg:col-span-3">
+      <div class="grid gap-4">
+        <Card class="col-span-1 lg:col-span-3">
           <CardHeader>
             <CardTitle>新建项目</CardTitle>
             <CardDescription>项目名称不能为空，创建后列表会自动刷新</CardDescription>
           </CardHeader>
-          <CardContent className="py-4">
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                void form.handleSubmit();
-              }}
-              className="grid grid-cols-1 gap-4"
-            >
-              <div className="grid grid-cols-1 gap-2">
-                <Label htmlFor="project-name">项目名称</Label>
+          <CardContent class="py-4">
+            <form onSubmit={handleCreate} class="grid grid-cols-1 gap-4">
+              <div class="grid grid-cols-1 gap-2">
+                <Label for="project-name">项目名称</Label>
                 <Input
                   id="project-name"
-                  value={form.getFieldValue("name") ?? ""}
-                  onChange={(e) => form.setFieldValue("name", e.currentTarget.value)}
+                  value={name()}
+                  onInput={(e) => setName(e.currentTarget.value)}
                 />
-                {nameFieldError && (
-                  <span className="text-destructive text-xs">{nameFieldError}</span>
-                )}
+                <Show when={nameError()}>
+                  {(message) => <span class="text-destructive text-xs">{message()}</span>}
+                </Show>
               </div>
-              <div className="grid grid-cols-1 gap-2">
-                <Label htmlFor="project-description">描述</Label>
+              <div class="grid grid-cols-1 gap-2">
+                <Label for="project-description">描述</Label>
                 <Input
                   id="project-description"
-                  value={form.getFieldValue("description") ?? ""}
-                  onChange={(e) => form.setFieldValue("description", e.currentTarget.value)}
+                  value={description()}
+                  onInput={(e) => setDescription(e.currentTarget.value)}
                 />
               </div>
-              <CardFooter className="px-0 pt-0">
+              <CardFooter class="px-0 pt-0">
                 <Button type="submit" disabled={createMutation.isPending}>
                   {createMutation.isPending ? "创建中…" : "创建项目"}
                 </Button>
@@ -339,51 +263,78 @@ function Demo() {
           </CardContent>
         </Card>
 
-        <Card className="col-span-1 lg:col-span-3">
+        <Card class="col-span-1 lg:col-span-3">
           <CardHeader>
             <CardTitle>项目列表</CardTitle>
-            <CardDescription>共 {projects.length} 条，可切换状态、编辑名称或删除</CardDescription>
+            <CardDescription>共 {projects().length} 条，可切换状态、编辑名称或删除</CardDescription>
           </CardHeader>
           <CardContent>
-            {isLoading ? (
-              <div className="flex h-32 items-center justify-center">加载中…</div>
-            ) : projects.length === 0 ? (
-              <p className="text-muted-foreground py-4 text-center text-xs">
-                暂无项目，请使用上方表单创建
-              </p>
-            ) : (
-              <div className="overflow-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    {table.getHeaderGroups().map((headerGroup) => (
-                      <tr key={headerGroup.id} className="border-b">
-                        {headerGroup.headers.map((header) => (
-                          <th
-                            key={header.id}
-                            className="text-muted-foreground px-3 pb-3 text-left text-xs font-medium"
-                          >
-                            {header.isPlaceholder
-                              ? null
-                              : flexRender(header.column.columnDef.header, header.getContext())}
-                          </th>
-                        ))}
+            <Show
+              when={!isLoading()}
+              fallback={<div class="flex h-32 items-center justify-center">加载中…</div>}
+            >
+              <Show
+                when={projects().length > 0}
+                fallback={
+                  <p class="text-muted-foreground py-4 text-center text-xs">
+                    暂无项目，请使用上方表单创建
+                  </p>
+                }
+              >
+                <div class="overflow-auto">
+                  <table class="w-full text-sm">
+                    <thead>
+                      <tr class="border-b">
+                        <th class="text-muted-foreground px-3 pb-3 text-left text-xs font-medium">
+                          ID
+                        </th>
+                        <th class="text-muted-foreground px-3 pb-3 text-left text-xs font-medium">
+                          项目名称
+                        </th>
+                        <th class="text-muted-foreground px-3 pb-3 text-left text-xs font-medium">
+                          描述
+                        </th>
+                        <th class="text-muted-foreground px-3 pb-3 text-left text-xs font-medium">
+                          状态
+                        </th>
+                        <th class="text-muted-foreground px-3 pb-3 text-left text-xs font-medium">
+                          创建时间
+                        </th>
+                        <th class="text-muted-foreground px-3 pb-3 text-left text-xs font-medium">
+                          操作
+                        </th>
                       </tr>
-                    ))}
-                  </thead>
-                  <tbody>
-                    {table.getRowModel().rows.map((row) => (
-                      <tr key={row.id} className="border-b last:border-b-0">
-                        {row.getVisibleCells().map((cell) => (
-                          <td key={cell.id} className="p-3 align-middle">
-                            {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                          </td>
-                        ))}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
+                    </thead>
+                    <tbody>
+                      <For each={projects()}>
+                        {(project) => (
+                          <tr class="border-b last:border-b-0">
+                            <td class="text-muted-foreground p-3 align-middle font-mono text-xs">
+                              {project.id.slice(0, 8)}…
+                            </td>
+                            <td class="p-3 align-middle font-medium">{project.name}</td>
+                            <td class="text-muted-foreground p-3 align-middle text-xs">
+                              {project.description || "—"}
+                            </td>
+                            <td class="p-3 align-middle">
+                              <Badge variant={statusVariant(project.status)}>
+                                {statusLabel(project.status)}
+                              </Badge>
+                            </td>
+                            <td class="text-muted-foreground p-3 align-middle text-xs">
+                              {new Date(project.created_at).toLocaleString()}
+                            </td>
+                            <td class="p-3 align-middle">
+                              <ProjectActions project={project} />
+                            </td>
+                          </tr>
+                        )}
+                      </For>
+                    </tbody>
+                  </table>
+                </div>
+              </Show>
+            </Show>
           </CardContent>
         </Card>
       </div>

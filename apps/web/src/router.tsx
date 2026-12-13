@@ -1,14 +1,14 @@
-import { createRouter as createTanStackRouter } from "@tanstack/react-router";
+import type { JSX } from "@solidjs/web";
+import { createRouter } from "@tanstack/solid-router";
 
 import Loader from "./components/loader";
 import "./index.css";
-import type { ReactNode } from "react";
 import { routeTree } from "./routeTree.gen";
 
-const Wrap = ({ children }: { children: ReactNode }) => <>{children}</>;
+const Wrap = (props: { children: JSX.Element }) => <>{props.children}</>;
 
 export const getRouter = () => {
-  const router = createTanStackRouter({
+  const router = createRouter({
     routeTree,
     scrollRestoration: true,
     defaultPreload: "intent",
@@ -21,7 +21,7 @@ export const getRouter = () => {
   return router;
 };
 
-declare module "@tanstack/react-router" {
+declare module "@tanstack/solid-router" {
   interface Register {
     router: ReturnType<typeof getRouter>;
   }

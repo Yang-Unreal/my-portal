@@ -1,7 +1,5 @@
-"use client";
-
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type * as React from "react";
+import type { JSX } from "@solidjs/web";
+import { QueryClient, QueryClientProvider } from "@tanstack/solid-query";
 import { InquiryProvider } from "@/components/inquiry-provider";
 
 export const queryClient = new QueryClient({
@@ -15,13 +13,13 @@ export const queryClient = new QueryClient({
 });
 
 interface ProvidersProps {
-  children: React.ReactNode;
+  children: JSX.Element;
 }
 
-export function Providers({ children }: ProvidersProps) {
+export function Providers(props: ProvidersProps) {
   return (
     <QueryClientProvider client={queryClient}>
-      <InquiryProvider>{children}</InquiryProvider>
+      <InquiryProvider>{props.children}</InquiryProvider>
     </QueryClientProvider>
   );
 }
