@@ -111,7 +111,7 @@ function ProjectActions(props: { project: Project }) {
               if (e.key === "Enter") saveName();
               if (e.key === "Escape") setEditing(false);
             }}
-            class="h-7 min-w-[140px] text-xs"
+            class="h-7 min-w-35 text-xs"
           />
           <Button size="xs" onClick={saveName} disabled={updateMutation.isPending}>
             保存

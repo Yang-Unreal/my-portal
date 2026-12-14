@@ -38,7 +38,7 @@ function HomeComponent() {
         </div>
       </main>
 
-      <footer class="mx-auto flex w-full max-w-[1440px] flex-col gap-3 px-5 pb-5 sm:flex-row sm:items-end sm:justify-between md:px-6 md:pb-7">
+      <footer class="mx-auto flex w-full max-w-360 flex-col gap-3 px-5 pb-5 sm:flex-row sm:items-end sm:justify-between md:px-6 md:pb-7">
         <div class="flex flex-col gap-0.5 md:gap-1">
           <span class="text-[10px] tracking-[0.14em] uppercase md:text-[11px]">
             20 YEARS · CHINA SOURCING &amp; EXPORT

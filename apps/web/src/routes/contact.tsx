@@ -35,7 +35,7 @@ function ContactPage() {
   return (
     <div class="bg-brand-chalk text-brand-visor flex min-h-dvh flex-col">
       <SiteHeader />
-      <main class="mx-auto w-full max-w-[1440px] flex-1 px-5 py-12 md:px-6 md:py-16">
+      <main class="mx-auto w-full max-w-360 flex-1 px-5 py-12 md:px-6 md:py-16">
         <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
           <div class="lg:col-span-5">
             <p class="text-muted-foreground text-[11px] tracking-[0.14em] uppercase">
@@ -62,7 +62,7 @@ function ContactPage() {
                 <button
                   type="button"
                   onClick={() => handleCopy(SITE_CONTACT.whatsappDisplay, "whatsapp")}
-                  class="border-brand-visor/15 bg-card text-brand-visor hover:bg-brand-visor/[0.04] inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors"
+                  class="border-brand-visor/15 bg-card text-brand-visor hover:bg-brand-visor/4 inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors"
                 >
                   <Show
                     when={copiedField() === "whatsapp"}
@@ -88,7 +88,7 @@ function ContactPage() {
                 <button
                   type="button"
                   onClick={() => handleCopy(SITE_CONTACT.email, "email")}
-                  class="border-brand-visor/15 bg-card text-brand-visor hover:bg-brand-visor/[0.04] inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors"
+                  class="border-brand-visor/15 bg-card text-brand-visor hover:bg-brand-visor/4 inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors"
                 >
                   <Show
                     when={copiedField() === "email"}

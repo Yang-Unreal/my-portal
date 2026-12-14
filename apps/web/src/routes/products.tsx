@@ -15,7 +15,7 @@ function ProductsPage() {
   return (
     <div class="bg-brand-chalk text-brand-visor flex min-h-dvh flex-col">
       <SiteHeader />
-      <main class="mx-auto w-full max-w-[1440px] flex-1 px-5 py-12 md:px-6 md:py-16">
+      <main class="mx-auto w-full max-w-360 flex-1 px-5 py-12 md:px-6 md:py-16">
         <p class="text-muted-foreground text-xs tracking-[0.14em] uppercase">
           01 / PRODUCTS &amp; SECTORS
         </p>

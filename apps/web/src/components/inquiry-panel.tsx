@@ -127,7 +127,7 @@ export function InquiryPanel(props: InquiryPanelProps) {
           class={cn(
             "flex w-full items-center justify-between gap-3 rounded-lg border px-3.5 py-2.5 text-left transition-colors",
             factoryVisit()
-              ? "border-brand-visor bg-brand-visor/[0.04]"
+              ? "border-brand-visor bg-brand-visor/4"
               : "border-brand-visor/15 bg-card hover:border-brand-visor/35",
           )}
         >

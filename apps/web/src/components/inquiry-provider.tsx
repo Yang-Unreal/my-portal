@@ -75,7 +75,7 @@ export function InquiryProvider(props: { children: JSX.Element }) {
                 <button
                   type="button"
                   aria-label="Close inquiry dialog"
-                  class="border-brand-visor/15 bg-card text-brand-visor hover:bg-brand-visor/[0.05] flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-colors"
+                  class="border-brand-visor/15 bg-card text-brand-visor hover:bg-brand-visor/5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-colors"
                   onClick={closeInquiry}
                 >
                   <X class="h-4 w-4" aria-hidden="true" />

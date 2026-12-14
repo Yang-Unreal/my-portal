@@ -21,7 +21,7 @@ export function SiteHeader() {
 
   return (
     <header class="bg-brand-chalk/90 border-brand-visor/10 text-brand-visor sticky top-0 z-40 w-full border-b backdrop-blur-md">
-      <div class="mx-auto flex w-full max-w-[1440px] items-center justify-between px-5 py-3 md:px-6 md:py-3.5">
+      <div class="mx-auto flex w-full max-w-360 items-center justify-between px-5 py-3 md:px-6 md:py-3.5">
         <Link
           to="/"
           onClick={() => setMobileOpen(false)}
@@ -41,8 +41,8 @@ export function SiteHeader() {
                   class={cn(
                     "rounded-lg px-3.5 py-1.5 text-[13px] tracking-[-0.01em] transition-colors",
                     isActive()
-                      ? "bg-brand-visor/[0.045] text-brand-visor font-semibold"
-                      : "text-brand-visor/65 hover:bg-brand-visor/[0.035] hover:text-brand-visor font-medium",
+                      ? "bg-brand-visor/4.5 text-brand-visor font-semibold"
+                      : "text-brand-visor/65 hover:bg-brand-visor/3.5 hover:text-brand-visor font-medium",
                   )}
                 >
                   {item.label}
@@ -68,7 +68,7 @@ export function SiteHeader() {
             aria-expanded={mobileOpen() ? "true" : "false"}
             aria-controls="mobile-nav"
             onClick={() => setMobileOpen((prev) => !prev)}
-            class="border-brand-visor/20 bg-brand-chalk text-brand-visor hover:bg-brand-visor/[0.04] flex h-9 w-9 items-center justify-center rounded-lg border transition-colors md:hidden"
+            class="border-brand-visor/20 bg-brand-chalk text-brand-visor hover:bg-brand-visor/4 flex h-9 w-9 items-center justify-center rounded-lg border transition-colors md:hidden"
           >
             <Show when={mobileOpen()} fallback={<IconMenu class="h-4 w-4" aria-hidden="true" />}>
               <X class="h-4 w-4" aria-hidden="true" />
@@ -83,7 +83,7 @@ export function SiteHeader() {
           aria-label="Mobile navigation"
           class="border-brand-visor/10 bg-brand-chalk border-t px-5 pt-2 pb-5 shadow-[0_12px_32px_-12px_rgba(17,17,12,0.12)] md:hidden"
         >
-          <div class="divide-brand-visor/10 mx-auto flex max-w-[1440px] flex-col divide-y">
+          <div class="divide-brand-visor/10 mx-auto flex max-w-360 flex-col divide-y">
             <For each={NAV_ITEMS}>
               {(item) => {
                 const isActive = () => pathname() === item.to;
