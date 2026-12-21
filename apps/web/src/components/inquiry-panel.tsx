@@ -1,7 +1,6 @@
-import { createMemo, createSignal, For, Show } from "solid-js";
+import { createMemo, createSignal, For, onSettled, Show } from "solid-js";
 import { toast } from "solid-sonner";
 import { ArrowRight, Check, Copy, Loader2, Mail, MessageCircle } from "@/components/icons";
-import { buttonVariants } from "@/components/ui/button";
 import {
   buildWhatsAppUrl,
   getSectorLabel,
@@ -9,10 +8,12 @@ import {
   type SectorId,
   SITE_CONTACT,
 } from "@/config/site";
+import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 interface InquiryPanelProps {
   defaultSector?: SectorId | null;
+  defaultEmail?: string;
   onActionComplete?: () => void;
 }
 
@@ -20,11 +21,16 @@ export function InquiryPanel(props: InquiryPanelProps) {
   const [sectorId, setSectorId] = createSignal<SectorId | null>(() => props.defaultSector ?? null);
   const [factoryVisit, setFactoryVisit] = createSignal(false);
   const [note, setNote] = createSignal("");
-  const [buyerEmail, setBuyerEmail] = createSignal("");
+  const [buyerEmail, setBuyerEmail] = createSignal(() => props.defaultEmail ?? "");
   const [website, setWebsite] = createSignal("");
   const [sending, setSending] = createSignal(false);
   const [sentToEmail, setSentToEmail] = createSignal<string | null>(null);
   const [copiedEmail, setCopiedEmail] = createSignal(false);
+  let copyTimer: ReturnType<typeof setTimeout> | undefined;
+
+  onSettled(() => () => {
+    if (copyTimer) clearTimeout(copyTimer);
+  });
 
   const whatsAppUrl = createMemo(() =>
     buildWhatsAppUrl({
@@ -39,7 +45,8 @@ export function InquiryPanel(props: InquiryPanelProps) {
       await navigator.clipboard.writeText(SITE_CONTACT.email);
       setCopiedEmail(true);
       toast.success(`Copied ${SITE_CONTACT.email}`);
-      setTimeout(() => setCopiedEmail(false), 2000);
+      if (copyTimer) clearTimeout(copyTimer);
+      copyTimer = setTimeout(() => setCopiedEmail(false), 2000);
     } catch {
       toast.error(`Please copy email manually: ${SITE_CONTACT.email}`);
     }
@@ -52,7 +59,7 @@ export function InquiryPanel(props: InquiryPanelProps) {
 
     setSending(true);
     try {
-      const response = await fetch("/api/inquiries/email", {
+      await api("/api/inquiries/email", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -64,37 +71,28 @@ export function InquiryPanel(props: InquiryPanelProps) {
         }),
       });
 
-      const data = (await response.json().catch(() => ({}))) as {
-        error?: string;
-        message?: string;
-      };
-
-      if (!response.ok) {
-        throw new Error(
-          data.error || "Unable to send email right now. Please try WhatsApp or copy our email.",
-        );
-      }
-
       setSentToEmail(trimmedEmail);
-      toast.success("Inquiry sent to yang@limingcn.com");
+      toast.success(`Inquiry sent to ${SITE_CONTACT.email}`);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to send inquiry");
+      toast.error(
+        err instanceof Error
+          ? err.message
+          : "Unable to send email right now. Please try WhatsApp or copy our email.",
+      );
     } finally {
       setSending(false);
     }
   };
 
   return (
-    <div class="flex flex-col gap-4">
+    <div class="flex flex-col gap-5">
       <div>
         <div class="flex items-center justify-between">
-          <span class="text-brand-visor text-xs font-semibold tracking-wide uppercase">
-            1. Select Sector
-          </span>
-          <span class="text-muted-foreground text-[11px]">Optional</span>
+          <span class="text-ink-mute text-[10px] tracking-[0.18px] uppercase">1. Select Sector</span>
+          <span class="text-ink-mute-2 text-[12px]">Optional</span>
         </div>
 
-        <div class="mt-2 flex flex-wrap gap-1.5">
+        <div class="mt-2.5 flex flex-wrap gap-1.5">
           <For each={SECTORS}>
             {(sector) => {
               const active = () => sectorId() === sector.id;
@@ -104,10 +102,10 @@ export function InquiryPanel(props: InquiryPanelProps) {
                   aria-pressed={active() ? "true" : "false"}
                   onClick={() => setSectorId((prev) => (prev === sector.id ? null : sector.id))}
                   class={cn(
-                    "rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors",
+                    "rounded-[8px] border px-3 py-1.5 text-[13px] font-normal transition-colors duration-200",
                     active()
-                      ? "border-brand-visor bg-brand-visor text-brand-chalk font-semibold"
-                      : "border-brand-visor/15 bg-card text-brand-visor/80 hover:border-brand-visor/40 hover:text-brand-visor",
+                      ? "border-ink-charcoal bg-ink-charcoal text-white"
+                      : "border-hairline bg-canvas text-ink-mute hover:border-ink/30 hover:text-ink",
                   )}
                 >
                   {sector.label}
@@ -125,31 +123,29 @@ export function InquiryPanel(props: InquiryPanelProps) {
           aria-checked={factoryVisit() ? "true" : "false"}
           onClick={() => setFactoryVisit((prev) => !prev)}
           class={cn(
-            "flex w-full items-center justify-between gap-3 rounded-lg border px-3.5 py-2.5 text-left transition-colors",
+            "flex w-full items-center justify-between gap-3 rounded-[12px] border px-4 py-3 text-left transition-colors duration-200",
             factoryVisit()
-              ? "border-brand-visor bg-brand-visor/4"
-              : "border-brand-visor/15 bg-card hover:border-brand-visor/35",
+              ? "border-ink/30 bg-canvas-sand"
+              : "border-hairline bg-canvas hover:border-ink/20",
           )}
         >
           <div>
-            <p class="text-brand-visor text-xs font-semibold">
-              Planning an on-site factory visit in China
-            </p>
-            <p class="text-muted-foreground mt-0.5 text-[11px]">
+            <p class="text-ink text-[14px]">Planning an on-site factory visit in China</p>
+            <p class="text-ink-mute mt-0.5 text-[12px]">
               We personally accompany buyers to verified factories.
             </p>
           </div>
           <span
             aria-hidden="true"
             class={cn(
-              "flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors",
-              factoryVisit() ? "bg-brand-visor justify-end" : "bg-brand-visor/15 justify-start",
+              "flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors duration-200",
+              factoryVisit() ? "bg-ink-charcoal justify-end" : "bg-hairline justify-start",
             )}
           >
             <span
               class={cn(
                 "h-4 w-4 rounded-full transition-colors",
-                factoryVisit() ? "bg-brand-signal" : "bg-card",
+                factoryVisit() ? "bg-ramp-lime" : "bg-canvas",
               )}
             />
           </span>
@@ -159,44 +155,21 @@ export function InquiryPanel(props: InquiryPanelProps) {
       <div>
         <label
           for="inquiry-note"
-          class="text-brand-visor block text-xs font-semibold tracking-wide uppercase"
+          class="text-ink-mute block text-[10px] tracking-[0.18px] uppercase"
         >
-          2. Brief Details <span class="text-muted-foreground font-normal">(Optional)</span>
+          2. Brief Details <span class="text-ink-mute-2 lowercase">(optional)</span>
         </label>
         <textarea
           id="inquiry-note"
           rows={2}
           value={note()}
           onInput={(e) => setNote(e.currentTarget.value)}
-          placeholder="e.g. Target model, quantity, or destination port/country"
-          class="border-brand-visor/15 bg-card text-brand-visor placeholder:text-muted-foreground focus:border-brand-visor mt-2 w-full resize-none rounded-lg border px-3 py-2 text-sm transition-colors focus:outline-none"
+          placeholder="Target model, estimated volume, or destination port"
+          class="border-hairline bg-canvas text-ink placeholder:text-ink-mute-2 focus:border-ink mt-2 w-full resize-none rounded-[10px] border px-3.5 py-2.5 text-sm font-normal transition-colors focus:outline-none"
         />
       </div>
 
-      <div class="flex flex-col gap-2.5 pt-1">
-        <a
-          href={whatsAppUrl()}
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={() => props.onActionComplete?.()}
-          class={cn(
-            buttonVariants({ variant: "signal" }),
-            "h-11 w-full rounded-lg text-sm font-semibold",
-          )}
-        >
-          <MessageCircle class="mr-1.5 h-4 w-4" aria-hidden="true" />
-          Chat on WhatsApp
-          <ArrowRight class="ml-1.5 h-4 w-4" aria-hidden="true" />
-        </a>
-
-        <div class="relative flex items-center py-0.5">
-          <div class="border-brand-visor/10 grow border-t" />
-          <span class="text-muted-foreground px-3 text-[11px] tracking-wider uppercase">
-            Or send directly by email
-          </span>
-          <div class="border-brand-visor/10 grow border-t" />
-        </div>
-
+      <div class="flex flex-col gap-3 pt-1">
         <Show
           when={sentToEmail()}
           fallback={
@@ -217,26 +190,26 @@ export function InquiryPanel(props: InquiryPanelProps) {
                 onInput={(e) => setBuyerEmail(e.currentTarget.value)}
                 placeholder="your@company.com"
                 aria-label="Your email address"
-                class="border-brand-visor/15 bg-card text-brand-visor placeholder:text-muted-foreground focus:border-brand-visor h-10 flex-1 rounded-lg border px-3 text-sm transition-colors focus:outline-none"
+                class="border-hairline bg-canvas text-ink placeholder:text-ink-mute-2 focus:border-ink h-10 flex-1 rounded-[10px] border px-4 text-sm font-normal transition-colors focus:outline-none"
               />
               <button
                 type="submit"
                 disabled={sending()}
-                class="bg-brand-visor text-brand-chalk hover:bg-brand-olive inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-lg px-4 text-xs font-semibold transition-colors disabled:opacity-50"
+                class="bg-ramp-lime text-on-ramp-lime hover:bg-ramp-lime-hover inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-[12px] px-4 text-[14px] font-normal transition-colors disabled:opacity-50"
               >
                 <Show when={sending()} fallback={<Mail class="h-3.5 w-3.5" aria-hidden="true" />}>
                   <Loader2 class="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
                 </Show>
-                {sending() ? "Sending..." : "Send Email"}
+                {sending() ? "Sending..." : "Send Inquiry"}
               </button>
             </form>
           }
         >
           {(email) => (
-            <div class="border-brand-olive-accent/30 bg-brand-olive-accent/8 rounded-lg border px-4 py-3 text-xs">
-              <p class="text-brand-visor font-semibold">Inquiry sent to {SITE_CONTACT.email}</p>
-              <p class="text-brand-visor/75 mt-0.5">
-                We will reply to <span class="font-medium">{email()}</span> shortly.
+            <div class="border-hairline bg-canvas-sand rounded-[12px] border px-4 py-3.5 text-[13px]">
+              <p class="text-ink">Inquiry delivered to {SITE_CONTACT.email}</p>
+              <p class="text-ink-mute mt-0.5">
+                Our team will reply to <span class="text-ink">{email()}</span> shortly.
               </p>
               <button
                 type="button"
@@ -244,24 +217,44 @@ export function InquiryPanel(props: InquiryPanelProps) {
                   setSentToEmail(null);
                   setBuyerEmail("");
                 }}
-                class="text-brand-olive-accent mt-2 font-semibold underline underline-offset-2"
+                class="text-ink mt-2 text-[12px] underline underline-offset-4"
               >
-                Send another email inquiry
+                Send another inquiry
               </button>
             </div>
           )}
         </Show>
+
+        <div class="relative flex items-center py-0.5">
+          <div class="border-hairline grow border-t" />
+          <span class="text-ink-mute-2 px-3 text-[10px] tracking-[0.18px] uppercase">
+            Or connect instantly
+          </span>
+          <div class="border-hairline grow border-t" />
+        </div>
+
+        <a
+          href={whatsAppUrl()}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => props.onActionComplete?.()}
+          class="bg-ink-charcoal hover:bg-ink-charcoal/90 inline-flex h-10 w-full items-center justify-center gap-2 rounded-[12px] px-4 text-[14px] font-normal text-white transition-colors"
+        >
+          <MessageCircle class="text-ramp-lime h-4 w-4" aria-hidden="true" />
+          Chat on WhatsApp
+          <ArrowRight class="h-3.5 w-3.5" aria-hidden="true" />
+        </a>
       </div>
 
-      <div class="flex items-center justify-center gap-2 pt-0.5 text-[11px]">
-        <span class="text-muted-foreground">Prefer emailing yourself? {SITE_CONTACT.email}</span>
+      <div class="flex items-center justify-center gap-2 pt-0.5 text-[12px]">
+        <span class="text-ink-mute">Direct email: {SITE_CONTACT.email}</span>
         <button
           type="button"
           onClick={handleCopyEmail}
-          class="text-brand-visor hover:text-brand-olive-accent inline-flex items-center gap-1 font-medium underline underline-offset-2 transition-colors"
+          class="text-ink hover:text-ink-mute inline-flex items-center gap-1 underline underline-offset-2 transition-colors"
         >
           <Show when={copiedEmail()} fallback={<Copy class="h-3 w-3" aria-hidden="true" />}>
-            <Check class="text-brand-olive-accent h-3 w-3" aria-hidden="true" />
+            <Check class="text-success h-3 w-3" aria-hidden="true" />
           </Show>
           {copiedEmail() ? "Copied" : "Copy"}
         </button>

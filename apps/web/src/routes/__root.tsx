@@ -1,11 +1,6 @@
 import type { JSX } from "@solidjs/web";
 import { HydrationScript } from "@solidjs/web";
-import {
-  createRootRouteWithContext,
-  HeadContent,
-  Scripts,
-  useRouterState,
-} from "@tanstack/solid-router";
+import { createRootRouteWithContext, HeadContent, Scripts } from "@tanstack/solid-router";
 import { Providers } from "@/components/providers";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -19,103 +14,41 @@ const SITE_DESCRIPTION =
 
 function RouteError() {
   return (
-    <div class="text-destructive p-6">
-      <h1>Route Error</h1>
-      <p>An unexpected error occurred while rendering this route.</p>
+    <div class="bg-canvas-sand text-ink flex min-h-dvh flex-col items-center justify-center p-6 text-center">
+      <p class="text-ink-mute text-[10px] tracking-[0.18px] uppercase">SYSTEM NOTICE</p>
+      <h1 class="mt-2 text-2xl">Something went wrong</h1>
+      <p class="text-ink-mute mt-2 text-sm">
+        An unexpected error occurred while rendering this page.
+      </p>
     </div>
   );
 }
 
 const CRITICAL_BASE_CSS = `
-html, body { background-color: #f4f4ed; margin: 0; }
-`.trim();
-
-const CRITICAL_HOME_CSS = `
-html, body { background-color: #111112; margin: 0; }
-html:has([data-intro-preloader]), html:has([data-intro-preloader]) body { overflow: hidden !important; height: 100dvh; }
-[data-intro-curtain-row] { position: absolute; left: -2px; width: calc(100% + 4px); height: 51dvh; display: flex; }
-[data-intro-curtain-row="top"] { top: 0; }
-[data-intro-curtain-row="bottom"] { bottom: 0; }
-[data-intro-curtain-block] { flex: 1 1 0%; height: 100%; background-color: #111112; }
-@media (max-width: 639px) { [data-intro-hidden-mobile] { display: none; } }
-[data-intro-logo-stage] { position: relative; z-index: 10; display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; }
-[data-intro-logo-wrap] { position: relative; display: inline-block; width: 11rem; }
-@media (min-width: 768px) { [data-intro-logo-wrap] { width: 16rem; } }
-[data-intro-logo-wrap] svg { display: block; width: 100%; height: auto; }
-[data-intro-logo-dim] { color: rgba(244, 244, 237, 0.15); }
-[data-intro-logo-bright] { position: absolute; inset: 0; color: #f4f4ed; }
+html, body { background-color: #f4f2f0; color: #0c0a08; margin: 0; }
 `.trim();
 
 export const Route = createRootRouteWithContext<RouterAppContext>()({
   head: () => ({
     meta: [
-      {
-        charSet: "utf-8",
-      },
-      {
-        name: "viewport",
-        content: "width=device-width, initial-scale=1",
-      },
-      {
-        title: SITE_TITLE,
-      },
-      {
-        name: "description",
-        content: SITE_DESCRIPTION,
-      },
-      {
-        name: "theme-color",
-        content: "#f4f4ed",
-      },
-      {
-        property: "og:type",
-        content: "website",
-      },
-      {
-        property: "og:site_name",
-        content: "Liming",
-      },
-      {
-        property: "og:url",
-        content: "https://limingcn.com/",
-      },
-      {
-        property: "og:title",
-        content: SITE_TITLE,
-      },
-      {
-        property: "og:description",
-        content: SITE_DESCRIPTION,
-      },
-      {
-        name: "twitter:card",
-        content: "summary",
-      },
-      {
-        name: "twitter:title",
-        content: SITE_TITLE,
-      },
-      {
-        name: "twitter:description",
-        content: SITE_DESCRIPTION,
-      },
+      { charSet: "utf-8" },
+      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { title: SITE_TITLE },
+      { name: "description", content: SITE_DESCRIPTION },
+      { name: "theme-color", content: "#f4f2f0" },
+      { property: "og:type", content: "website" },
+      { property: "og:site_name", content: "Liming" },
+      { property: "og:url", content: "https://limingcn.com/" },
+      { property: "og:title", content: SITE_TITLE },
+      { property: "og:description", content: SITE_DESCRIPTION },
+      { name: "twitter:card", content: "summary" },
+      { name: "twitter:title", content: SITE_TITLE },
+      { name: "twitter:description", content: SITE_DESCRIPTION },
     ],
     links: [
-      {
-        rel: "canonical",
-        href: "https://limingcn.com/",
-      },
-      {
-        rel: "icon",
-        href: "/favicon.ico",
-        sizes: "48x48",
-      },
-      {
-        rel: "icon",
-        type: "image/png",
-        sizes: "96x96",
-        href: "/favicon-96x96.png",
-      },
+      { rel: "canonical", href: "https://limingcn.com/" },
+      { rel: "icon", href: "/favicon.ico", sizes: "48x48" },
+      { rel: "icon", type: "image/png", sizes: "96x96", href: "/favicon-96x96.png" },
       {
         rel: "icon",
         type: "image/svg+xml",
@@ -128,15 +61,8 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
         href: "/favicon-dark.svg",
         media: "(prefers-color-scheme: dark)",
       },
-      {
-        rel: "apple-touch-icon",
-        sizes: "180x180",
-        href: "/apple-touch-icon.png",
-      },
-      {
-        rel: "stylesheet",
-        href: appCss,
-      },
+      { rel: "apple-touch-icon", sizes: "180x180", href: "/apple-touch-icon.png" },
+      { rel: "stylesheet", href: appCss },
     ],
   }),
 
@@ -145,14 +71,11 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
 });
 
 function RootDocument(props: { children: JSX.Element }) {
-  const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const isHome = () => pathname() === "/";
-
   return (
     <html lang="en">
       <head>
         <HydrationScript />
-        <style>{isHome() ? CRITICAL_HOME_CSS : CRITICAL_BASE_CSS}</style>
+        <style>{CRITICAL_BASE_CSS}</style>
         <HeadContent />
         <script
           type="application/ld+json"
@@ -165,11 +88,10 @@ function RootDocument(props: { children: JSX.Element }) {
         />
       </head>
       <body>
-        <div class="bg-background text-foreground flex min-h-dvh flex-col">
+        <div class="bg-canvas-sand text-ink flex min-h-dvh flex-col">
           <Providers>{props.children}</Providers>
         </div>
         <Toaster richColors />
-
         <Scripts />
       </body>
     </html>

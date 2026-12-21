@@ -5,29 +5,46 @@ import { X } from "@/components/icons";
 import { InquiryPanel } from "@/components/inquiry-panel";
 import type { SectorId } from "@/config/site";
 
+export type OpenInquiryOptions =
+  | SectorId
+  | null
+  | {
+      sector?: SectorId | null;
+      email?: string;
+    };
+
 interface InquiryContextValue {
-  openInquiry: (sector?: SectorId | null) => void;
+  openInquiry: (options?: OpenInquiryOptions) => void;
 }
 
 const InquiryContext = createContext<InquiryContextValue>();
 
 export function useInquiry(): InquiryContextValue {
-  return useContext(InquiryContext);
+  const ctx = useContext(InquiryContext);
+  if (!ctx) {
+    throw new Error("useInquiry must be used within InquiryProvider");
+  }
+  return ctx;
 }
 
 export function InquiryProvider(props: { children: JSX.Element }) {
   const [open, setOpen] = createSignal(false);
   const [selectedSector, setSelectedSector] = createSignal<SectorId | null>(null);
+  const [prefilledEmail, setPrefilledEmail] = createSignal("");
 
-  const openInquiry = (sector?: SectorId | null) => {
-    setSelectedSector(sector ?? null);
+  const openInquiry = (options?: OpenInquiryOptions) => {
+    if (typeof options === "object" && options !== null) {
+      setSelectedSector(options.sector ?? null);
+      setPrefilledEmail(options.email ?? "");
+    } else {
+      setSelectedSector(options ?? null);
+      setPrefilledEmail("");
+    }
     setOpen(true);
   };
 
   const closeInquiry = () => setOpen(false);
 
-  // Keep the Escape listener in sync with the dialog's open state and tear it
-  // down when the dialog closes or the provider disposes.
   createEffect(
     () => open(),
     (isOpen) => {
@@ -50,7 +67,7 @@ export function InquiryProvider(props: { children: JSX.Element }) {
             <button
               type="button"
               aria-label="Close inquiry dialog"
-              class="bg-brand-visor/45 fixed inset-0 cursor-default backdrop-blur-[2px]"
+              class="bg-ink/35 fixed inset-0 cursor-default backdrop-blur-[2px]"
               onClick={closeInquiry}
             />
 
@@ -58,32 +75,34 @@ export function InquiryProvider(props: { children: JSX.Element }) {
               role="dialog"
               aria-modal="true"
               aria-label="Start an inquiry"
-              class="border-brand-visor/15 bg-brand-chalk text-brand-visor animate-in fade-in zoom-in-95 relative z-50 max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-xl border p-5 shadow-2xl duration-200 md:p-7"
+              class="border-hairline bg-canvas text-ink animate-in fade-in zoom-in-95 relative z-50 max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-[12px] border p-6 duration-200 md:p-7"
             >
               <div class="flex items-start justify-between gap-4">
                 <div>
-                  <p class="text-muted-foreground text-[11px] font-medium tracking-[0.2em] uppercase">
+                  <p class="text-ink-mute text-[10px] tracking-[0.18px] uppercase">
                     DIRECT CHINA SOURCING · SINCE 2006
                   </p>
-                  <h2 class="font-display text-brand-visor mt-1 text-2xl font-extrabold tracking-tight uppercase md:text-3xl">
-                    START AN INQUIRY
+                  <h2 class="text-ink mt-1.5 text-2xl tracking-[-0.01em] md:text-[28px] md:leading-[32px]">
+                    Start an inquiry.{" "}
+                    <span class="text-ink-mute">Direct to our sourcing desk.</span>
                   </h2>
-                  <p class="text-brand-visor/70 mt-1 text-xs leading-relaxed">
-                    Choose WhatsApp for instant response or leave your email for a direct reply.
-                  </p>
                 </div>
                 <button
                   type="button"
                   aria-label="Close inquiry dialog"
-                  class="border-brand-visor/15 bg-card text-brand-visor hover:bg-brand-visor/5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-colors"
+                  class="border-hairline bg-canvas-sand text-ink hover:bg-canvas-hover flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] border transition-colors"
                   onClick={closeInquiry}
                 >
                   <X class="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
 
-              <div class="mt-5">
-                <InquiryPanel defaultSector={selectedSector()} onActionComplete={closeInquiry} />
+              <div class="mt-6">
+                <InquiryPanel
+                  defaultSector={selectedSector()}
+                  defaultEmail={prefilledEmail()}
+                  onActionComplete={closeInquiry}
+                />
               </div>
             </div>
           </div>

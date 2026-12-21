@@ -4,7 +4,7 @@ import { CircleCheck, Info, Loader2, OctagonAlert, TriangleAlert } from "@/compo
 const Toaster = (props: ToasterProps) => {
   return (
     <Sonner
-      theme="system"
+      theme="light"
       class="toaster group"
       icons={{
         success: <CircleCheck class="size-4" />,
@@ -14,14 +14,14 @@ const Toaster = (props: ToasterProps) => {
         loading: <Loader2 class="size-4 animate-spin" />,
       }}
       style={{
-        "--normal-bg": "var(--popover)",
-        "--normal-text": "var(--popover-foreground)",
-        "--normal-border": "var(--border)",
-        "--border-radius": "var(--radius)",
+        "--normal-bg": "var(--canvas)",
+        "--normal-text": "var(--ink)",
+        "--normal-border": "var(--hairline)",
+        "--border-radius": "12px",
       }}
       toastOptions={{
         classNames: {
-          toast: "cn-toast",
+          toast: "cn-toast font-normal",
         },
       }}
       {...props}
