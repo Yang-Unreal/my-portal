@@ -5,7 +5,7 @@ type BrandLogoProps = JSX.SvgSVGAttributes<SVGSVGElement>;
 export function BrandLogo(props: BrandLogoProps) {
   return (
     <svg
-      viewBox="0 0 236 23"
+      viewBox="-2 -2 240 27"
       fill="currentColor"
       aria-hidden="true"
       xmlns="http://www.w3.org/2000/svg"
@@ -14,6 +14,7 @@ export function BrandLogo(props: BrandLogoProps) {
         "clip-rule": "evenodd",
         "stroke-linejoin": "round",
         "stroke-miterlimit": 2,
+        overflow: "visible",
       }}
       {...props}
     >

@@ -12,32 +12,74 @@ export const Route = createFileRoute("/")({
   component: HomeComponent,
 });
 
-const HERO_NOTICES = [
+// Focused on core market: South America
+const HERO_SCENES = [
   {
-    title: "Foshan Factory Audit",
-    sub: "40HQ Modular Line · Cleared for Valencia",
-    status: "Verified",
+    code: "40HQ · MODULAR",
+    originCode: "CN",
+    originLabel: "China Direct",
+    destCode: "SA",
+    destLabel: "South America",
+    term: "FOB / CIF",
+    statusLine: "Factory audit passed · Modular housing ready for South America.",
   },
   {
-    title: "Hefei EV Allocation",
-    sub: "Commercial Fleet · Ro-Ro Vessel Booked",
-    status: "In Transit",
+    code: "RO-RO · EV FLEET",
+    originCode: "CN",
+    originLabel: "China Direct",
+    destCode: "SA",
+    destLabel: "South America",
+    term: "CIF Direct",
+    statusLine: "Direct OEM vehicle allocation confirmed for South America.",
   },
   {
-    title: "Xuzhou Machinery QC",
-    sub: "Load Test Passed · CE Docs Released",
-    status: "Approved",
+    code: "40FR · MACHINERY",
+    originCode: "CN",
+    originLabel: "China Direct",
+    destCode: "SA",
+    destLabel: "South America",
+    term: "EXW / FOB",
+    statusLine: "Pre-shipment load test approved for South America delivery.",
   },
 ] as const;
 
+type HeroScene = (typeof HERO_SCENES)[number];
+
 const TICKER_ITEMS = [
+  { label: "CORE MARKET", value: "SOUTH AMERICA" },
   { label: "YEARS OPERATING", value: "20+" },
   { label: "CORE SECTORS", value: "06" },
-  { label: "REGIONS SERVED", value: "EU & LATAM" },
+  { label: "GLOBAL REACH", value: "SA · EU · AF · SEA" },
   { label: "FACTORY AUDITS", value: "ON-SITE" },
   { label: "OEM PRICING", value: "DIRECT" },
   { label: "ESTABLISHED", value: "2006" },
-  { label: "QUOTE TURNAROUND", value: "48H" },
+] as const;
+
+const REGION_LANES = [
+  {
+    eyebrow: "SOUTH AMERICA · CORE",
+    title: "South America lanes.",
+    muted: "CKD, SKD & CBU.",
+    to: "/about",
+  },
+  {
+    eyebrow: "EUROPE",
+    title: "Europe direct export.",
+    muted: "Compliance & CE ready.",
+    to: "/about",
+  },
+  {
+    eyebrow: "AFRICA",
+    title: "Africa supply programs.",
+    muted: "Machinery & modular.",
+    to: "/about",
+  },
+  {
+    eyebrow: "SOUTHEAST ASIA",
+    title: "Southeast Asia delivery.",
+    muted: "Furniture & OEM lines.",
+    to: "/about",
+  },
 ] as const;
 
 const BENTO_SUBTITLES: Record<SectorId, string> = {
@@ -72,12 +114,60 @@ function DotGridGlyph() {
   );
 }
 
+/** Single centered matte dark export corridor card — focused on South America */
+function ExportManifestCard(props: { scene: HeroScene }) {
+  return (
+    <div class="relative flex h-[158px] w-full flex-col justify-between overflow-hidden rounded-[12px] bg-[#1d1c1a] px-6 py-4.5 text-white shadow-[0_20px_44px_-18px_rgba(12,10,8,0.42)]">
+      <div class="flex items-center justify-between gap-2">
+        <span class="truncate text-[10px] tracking-[0.16em] text-white/60 uppercase">
+          {props.scene.code}
+        </span>
+        <span class="inline-flex shrink-0 items-center gap-1.5 text-[10px] tracking-[0.12em] text-white/75 uppercase">
+          <span class="bg-ramp-lime h-1.5 w-1.5 rounded-full" />
+          Core Lane
+        </span>
+      </div>
+
+      <div class="my-auto py-1">
+        <div class="flex items-center justify-between gap-4">
+          <span class="font-mono text-[26px] leading-none tracking-tight text-white">
+            {props.scene.originCode}
+          </span>
+          <svg viewBox="0 0 180 18" fill="none" aria-hidden="true" class="h-4 min-w-[60px] flex-1">
+            <path
+              d="M2 9 H178"
+              stroke="rgba(255,255,255,0.45)"
+              stroke-width="1.2"
+              stroke-dasharray="4 4"
+              class="animate-route-dash"
+            />
+            <circle cx="4" cy="9" r="2.5" fill="#ffffff" />
+            <circle cx="176" cy="9" r="3" fill="#e4f222" />
+          </svg>
+          <span class="font-mono text-[26px] leading-none tracking-tight text-white">
+            {props.scene.destCode}
+          </span>
+        </div>
+        <div class="mt-1.5 flex items-center justify-between gap-2 text-[12px] text-white/60">
+          <span>{props.scene.originLabel}</span>
+          <span>{props.scene.destLabel}</span>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 border-t border-white/12 pt-2.5 text-[11px]">
+        <span class="truncate text-white/55">Terms: {props.scene.term}</span>
+        <span class="shrink-0 text-white/85">Direct OEM</span>
+      </div>
+    </div>
+  );
+}
+
 function HomeComponent() {
   const { openInquiry } = useInquiry();
   const [heroEmail, setHeroEmail] = createSignal("");
   const [tailorInput, setTailorInput] = createSignal("");
   const [tailorSector, setTailorSector] = createSignal<SectorId | null>(null);
-  const [noticeIndex, setNoticeIndex] = createSignal(0);
+  const [sceneIndex, setSceneIndex] = createSignal(0);
 
   let heroRef: HTMLElement | undefined;
   let pageRef: HTMLDivElement | undefined;
@@ -93,8 +183,8 @@ function HomeComponent() {
     const timer = prefersReduced
       ? undefined
       : setInterval(() => {
-          setNoticeIndex((i) => (i + 1) % HERO_NOTICES.length);
-        }, 3600);
+          setSceneIndex((i) => (i + 1) % HERO_SCENES.length);
+        }, 3800);
 
     return () => {
       cleanHero?.();
@@ -118,7 +208,7 @@ function HomeComponent() {
     });
   };
 
-  const currentNotice = () => HERO_NOTICES[noticeIndex()] ?? HERO_NOTICES[0];
+  const currentScene = () => HERO_SCENES[sceneIndex()] ?? HERO_SCENES[0];
   const bentoTop = SECTORS.filter((s) => s.id === "automobiles" || s.id === "machinery");
   const bentoRow2 = SECTORS.filter(
     (s) => s.id === "motorcycles" || s.id === "modular-houses" || s.id === "furniture",
@@ -129,141 +219,180 @@ function HomeComponent() {
       <SiteHeader />
 
       <main class="flex-1">
-      {/* S0 · Tall Ramp Editorial Hero + Sticky-to-Docked Ticker Bar */}
-              <section ref={heroRef} class="bg-paper relative w-full pt-14 md:pt-20">
-                <div class="mx-auto w-full max-w-[1100px] px-5 text-center md:px-10">
-                  <p
-                    data-hero-item=""
-                    class="text-ink-mute inline-flex flex-wrap items-center justify-center gap-2 text-[10px] leading-[22px] tracking-[0.18px] uppercase"
-                  >
-                    <span>CHINA DIRECT SOURCING &amp; EXPORT:</span>
-                    <span class="bg-stone text-ink rounded-[4px] px-2 py-0.5 tabular-nums">
-                      SINCE 2006
-                    </span>
+        {/* S0 · Tall Ramp Editorial Hero + South America Focus Stage + Sticky-to-Docked Ticker */}
+        <section ref={heroRef} class="bg-paper relative w-full pt-14 md:pt-20">
+          <div class="mx-auto w-full max-w-[1100px] px-5 text-center md:px-10">
+            <p
+              data-hero-item=""
+              class="text-ink-mute inline-flex flex-wrap items-center justify-center gap-2 text-[10px] leading-[22px] tracking-[0.18px] uppercase"
+            >
+              <span>CHINA DIRECT SOURCING &amp; EXPORT:</span>
+              <span class="bg-stone text-ink rounded-[4px] px-2 py-0.5 tabular-nums">
+                SINCE 2006
+              </span>
+            </p>
+
+            <h1
+              data-hero-item=""
+              class="text-ink mt-3.5 text-[38px] leading-[1.06] tracking-[-0.01em] sm:text-[52px] md:text-[64px] md:leading-[68px]"
+            >
+              Direct from China. Built on trust.
+            </h1>
+
+            <form
+              data-hero-item=""
+              onSubmit={handleHeroSubmit}
+              class="border-hairline mx-auto mt-7 flex h-[60px] max-w-[450px] items-center rounded-[12px] border bg-[#212121]/[0.024] p-1"
+            >
+              <input
+                type="email"
+                value={heroEmail()}
+                onInput={(e) => setHeroEmail(e.currentTarget.value)}
+                placeholder="What's your work email?"
+                aria-label="Work email address"
+                class="text-ink placeholder:text-ink-mute h-[50px] min-w-0 flex-1 rounded-[10px] bg-transparent px-4 text-[16px] leading-[22px] transition-colors duration-150 focus:outline-none"
+              />
+              <button
+                type="submit"
+                class="bg-ramp-lime text-on-ramp-lime hover:bg-ramp-lime-hover h-[50px] shrink-0 rounded-[8px] px-5 text-[15px] transition-colors duration-300 ease-[cubic-bezier(0.4,0,0.2,1)]"
+              >
+                Start an inquiry
+              </button>
+            </form>
+
+            <p data-hero-item="" class="text-ink-mute mt-3.5 text-[13px]">
+              Built for South America. Also serving Europe, Africa &amp; Southeast Asia.
+            </p>
+          </div>
+
+          {/* Full-Bleed Stepped Showcase Stage */}
+          <div
+            data-hero-item=""
+            class="mt-12 flex w-full items-end justify-center gap-0 md:mt-14"
+          >
+            {/* Outer left textured wing */}
+            <div
+              aria-hidden="true"
+              class="bg-ramp-side-mesh hidden h-[170px] flex-1 md:h-[210px] lg:block"
+            />
+
+            {/* Inner left region panel */}
+            <div
+              aria-hidden="true"
+              class="bg-stone relative hidden h-[270px] w-[180px] shrink-0 flex-col justify-start gap-3 overflow-hidden p-5 sm:flex md:h-[330px] md:w-[220px] xl:w-[250px]"
+            >
+              <p class="text-ink-mute text-[10px] tracking-[0.16px] uppercase">EXPORT REGIONS</p>
+              <svg viewBox="0 0 220 112" fill="none" class="h-[88px] w-full opacity-60">
+                <path
+                  d="M14 90 Q 108 16 206 38"
+                  stroke="#0c0a08"
+                  stroke-width="1.2"
+                  stroke-dasharray="4 4"
+                  class="animate-route-dash"
+                />
+                <circle cx="14" cy="90" r="3.5" fill="#0c0a08" />
+                <circle cx="206" cy="38" r="4" fill="#e4f222" stroke="#0c0a08" stroke-width="1" />
+                <text x="14" y="108" fill="#6d6c6b" font-size="9">
+                  China Direct
+                </text>
+                <text x="132" y="24" fill="#6d6c6b" font-size="9">
+                  SA · EU · AF · SEA
+                </text>
+              </svg>
+              <p class="text-ink-mute text-[11px]">Core focus: South America</p>
+            </div>
+
+            {/* Center Focal Showcase Panel: Manifest Card + Status Pill */}
+            <div class="bg-ramp-stage-mesh relative flex h-[380px] w-full max-w-[700px] shrink-0 flex-col items-center justify-start overflow-hidden px-6 pt-7 md:h-[460px] md:px-10 md:pt-8">
+              <p class="text-ink-mute mb-3.5 text-[10px] tracking-[0.18px] uppercase">
+                SOURCING STAYS UNDER YOUR CONTROL
+              </p>
+
+              <div class="flex w-full max-w-[520px] flex-col gap-2.5">
+                <ExportManifestCard scene={currentScene()} />
+
+                <div class="animate-bubble-in flex items-center gap-2.5 rounded-[10px] bg-white px-4 py-2.5 text-left shadow-[0_12px_28px_-10px_rgba(12,10,8,0.12)]">
+                  <span class="bg-ramp-lime text-on-ramp-lime flex h-5 w-5 shrink-0 items-center justify-center rounded-full">
+                    <Check class="h-3 w-3" aria-hidden="true" />
+                  </span>
+                  <p class="text-ink min-w-0 text-[13px] leading-[18px]">
+                    {currentScene().statusLine}
                   </p>
-
-                  <h1
-                    data-hero-item=""
-                    class="text-ink mt-3.5 text-[38px] leading-[1.06] tracking-[-0.01em] sm:text-[52px] md:text-[64px] md:leading-[68px]"
-                  >
-                    Direct from China. Built on trust.
-                  </h1>
-
-                  <form
-                    data-hero-item=""
-                    onSubmit={handleHeroSubmit}
-                    class="border-hairline mx-auto mt-7 flex h-[60px] max-w-[450px] items-center rounded-[12px] border bg-[#212121]/[0.024] p-1"
-                  >
-                    <input
-                      type="email"
-                      value={heroEmail()}
-                      onInput={(e) => setHeroEmail(e.currentTarget.value)}
-                      placeholder="What's your work email?"
-                      aria-label="Work email address"
-                      class="text-ink placeholder:text-ink-mute h-[50px] min-w-0 flex-1 rounded-[10px] bg-transparent px-4 text-[16px] leading-[22px] transition-colors duration-150 focus:outline-none"
-                    />
-                    <button
-                      type="submit"
-                      class="bg-ramp-lime text-on-ramp-lime hover:bg-ramp-lime-hover h-[50px] shrink-0 rounded-[8px] px-5 text-[15px] transition-colors duration-300 ease-[cubic-bezier(0.4,0,0.2,1)]"
-                    >
-                      Start an inquiry
-                    </button>
-                  </form>
-
-                  <p data-hero-item="" class="text-ink-mute mt-3.5 text-[13px]">
-                    Direct OEM quotes for Europe &amp; South America.
-                  </p>
                 </div>
+              </div>
+            </div>
 
-                {/* Tall Full-Bleed Stepped Stage (extends below the first fold like Ramp) */}
-                <div
-                  data-hero-item=""
-                  class="mt-12 flex w-full items-end justify-center gap-0 md:mt-16"
-                >
-                  {/* Outer far-left quiet stone wing */}
-                  <div
-                    aria-hidden="true"
-                    class="bg-ramp-hatch-subtle hidden h-[180px] flex-1 md:h-[220px] lg:block"
-                  />
-                  {/* Inner left stone step */}
-                  <div
-                    aria-hidden="true"
-                    class="bg-stone hidden h-[280px] w-[180px] shrink-0 sm:block md:h-[340px] md:w-[250px] xl:w-[300px]"
-                  />
-                  {/* Center tallest focal panel — card pinned in upper half so visible above sticky ticker */}
-                  <div class="bg-ramp-dot-subtle relative flex h-[380px] w-full max-w-[560px] shrink-0 flex-col items-center justify-start px-6 pt-12 md:h-[460px] md:pt-14">
-                    <p class="text-ink-mute mb-4 text-[11px] tracking-[0.18px] uppercase">
-                      SOURCING STAYS UNDER YOUR CONTROL
-                    </p>
+            {/* Inner right SLA panel */}
+            <div
+              aria-hidden="true"
+              class="bg-stone hidden h-[270px] w-[180px] shrink-0 flex-col justify-start gap-4 p-5 sm:flex md:h-[330px] md:w-[220px] xl:w-[250px]"
+            >
+              <p class="text-ink-mute text-[10px] tracking-[0.16px] uppercase">RESPONSE SLA</p>
+              <div class="space-y-2.5">
+                <div class="flex items-center justify-between text-[12px]">
+                  <span class="text-ink-mute">Quotes</span>
+                  <span class="text-ink tabular-nums">48h</span>
+                </div>
+                <div class="h-1 w-full rounded-full bg-black/8">
+                  <div class="bg-ink h-1 w-4/5 rounded-full" />
+                </div>
+                <div class="flex items-center justify-between pt-2 text-[12px]">
+                  <span class="text-ink-mute">Audit Report</span>
+                  <span class="text-ink tabular-nums">3–5d</span>
+                </div>
+                <div class="h-1 w-full rounded-full bg-black/8">
+                  <div class="bg-ink/60 h-1 w-3/5 rounded-full" />
+                </div>
+              </div>
+              <p class="text-ink-mute text-[11px]">Zero hidden markup</p>
+            </div>
 
-                    <div class="w-full max-w-[420px] rounded-[14px] bg-white p-4.5 shadow-[0_12px_32px_-12px_rgba(12,10,8,0.12)] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]">
-                      <div class="flex items-center justify-between gap-4">
-                        <div class="flex items-center gap-3">
-                          <span class="bg-ramp-lime text-on-ramp-lime flex h-9 w-9 shrink-0 items-center justify-center rounded-full">
-                            <Check class="h-4.5 w-4.5" aria-hidden="true" />
-                          </span>
-                          <div class="text-left">
-                            <p class="text-ink text-[14px] leading-[19px]">{currentNotice().title}</p>
-                            <p class="text-ink-mute mt-0.5 text-[12px] leading-[17px]">
-                              {currentNotice().sub}
-                            </p>
-                          </div>
-                        </div>
-                        <span class="text-ink shrink-0 text-[12px]">{currentNotice().status}</span>
+            {/* Outer right textured wing */}
+            <div
+              aria-hidden="true"
+              class="bg-ramp-side-mesh hidden h-[170px] flex-1 md:h-[210px] lg:block"
+            />
+          </div>
+
+          {/* Sticky-to-Docked Ticker Bar with per-item vertical dividers */}
+          <div class="border-hairline bg-paper/95 sticky bottom-0 z-30 w-full border-t border-b backdrop-blur-md">
+            <div class="mx-auto flex h-[40px] max-w-[1440px] items-center px-5 md:px-10 xl:px-16">
+              <div class="flex shrink-0 items-center gap-2 pr-4">
+                <DotGridGlyph />
+                <span class="text-ink text-[10px] tracking-[0.16px] whitespace-nowrap uppercase">
+                  EXPORT DESK TODAY:
+                </span>
+              </div>
+
+              <span aria-hidden="true" class="bg-hairline h-4 w-px shrink-0" />
+
+              <div class="ramp-ticker-mask relative flex-1 overflow-hidden">
+                <div class="animate-ramp-marquee flex w-max items-center whitespace-nowrap">
+                  <For each={[...TICKER_ITEMS, ...TICKER_ITEMS]}>
+                    {(item) => (
+                      <div class="border-hairline flex items-center gap-2 border-r px-5 text-[10px] tracking-[0.16px] uppercase">
+                        <span class="text-ink-mute">{item.label}:</span>
+                        <span class="bg-stone text-ink rounded-[4px] px-2 py-0.5 tabular-nums">
+                          {item.value}
+                        </span>
                       </div>
-                    </div>
-                  </div>
-                  {/* Inner right stone step */}
-                  <div
-                    aria-hidden="true"
-                    class="bg-stone hidden h-[280px] w-[180px] shrink-0 sm:block md:h-[340px] md:w-[250px] xl:w-[300px]"
-                  />
-                  {/* Outer far-right quiet stone wing */}
-                  <div
-                    aria-hidden="true"
-                    class="bg-ramp-hatch-subtle hidden h-[180px] flex-1 md:h-[220px] lg:block"
-                  />
+                    )}
+                  </For>
                 </div>
+              </div>
+            </div>
+          </div>
+        </section>
 
-                {/* Sticky-to-Docked Ticker Bar: pinned at viewport bottom inside Hero, scrolls away after Hero */}
-                <div class="border-hairline bg-paper/95 sticky bottom-0 z-30 w-full border-t border-b backdrop-blur-md">
-                  <div class="mx-auto flex h-[40px] max-w-[1440px] items-center px-5 md:px-10 xl:px-16">
-                    <div class="flex shrink-0 items-center gap-2 pr-4">
-                      <DotGridGlyph />
-                      <span class="text-ink text-[10px] tracking-[0.16px] whitespace-nowrap uppercase">
-                        EXPORT DESK TODAY:
-                      </span>
-                    </div>
-
-                    <span aria-hidden="true" class="bg-hairline h-4 w-px shrink-0" />
-
-                    <div class="ramp-ticker-mask relative flex-1 overflow-hidden pl-4">
-                      <div class="animate-ramp-marquee flex w-max items-center gap-7 whitespace-nowrap">
-                        <For each={[...TICKER_ITEMS, ...TICKER_ITEMS]}>
-                          {(item) => (
-                            <div class="flex items-center gap-2 text-[10px] tracking-[0.16px] uppercase">
-                              <span class="text-ink-mute">{item.label}:</span>
-                              <span class="bg-stone text-ink rounded-[4px] px-2 py-0.5 tabular-nums">
-                                {item.value}
-                              </span>
-                            </div>
-                          )}
-                        </For>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </section>
-
-        {/* S1 · Importers & Regional Lanes (Ramp Screenshot 2/4 style) */}
+        {/* S1 · Importers & 4 Global Regions (South America leads) */}
         <section class="mx-auto mt-20 w-full max-w-[1440px] px-5 md:mt-28 md:px-10 xl:px-16">
           <div data-reveal="" class="max-w-[780px]">
             <h2 class="text-ink text-[36px] leading-[40px] tracking-[-0.01em] md:text-[48px] md:leading-[50px]">
               Importers on Liming source direct from China&apos;s top factories.
             </h2>
-            <p class="text-ink-mute mt-4 max-w-[540px] text-[18px] leading-[24px]">
-              Join buyers across Europe and South America running vehicles, machinery, and modular
-              procurement on one transparent desk.
+            <p class="text-ink-mute mt-4 max-w-[560px] text-[18px] leading-[24px]">
+              Serving core buyers across South America alongside Europe, Africa, and Southeast
+              Asia—vehicles, machinery, and modular procurement on one transparent desk.
             </p>
             <div class="mt-7 flex flex-wrap items-center gap-2.5">
               <button
@@ -282,73 +411,35 @@ function HomeComponent() {
             </div>
           </div>
 
-          <div class="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3">
-            <Link
-              to="/about"
-              data-reveal=""
-              class="group border-hairline bg-stone flex h-[230px] flex-col justify-between rounded-[12px] border p-7 transition-colors duration-300 hover:border-ink/20"
-            >
-              <div class="flex items-center justify-between">
-                <span class="text-ink-mute text-[10px] tracking-[0.18px] uppercase">
-                  EUROPEAN UNION
-                </span>
-                <span class="border-hairline bg-paper flex h-8 w-8 items-center justify-center rounded-full border">
-                  <ArrowRight class="text-ink h-3.5 w-3.5 ramp-arrow-hover" aria-hidden="true" />
-                </span>
-              </div>
-              <div>
-                <h3 class="text-ink text-[24px] leading-[28px]">
-                  Rotterdam &amp; Hamburg lanes.{" "}
-                  <span class="text-ink-mute">CE &amp; EEC ready.</span>
-                </h3>
-              </div>
-            </Link>
-
-            <Link
-              to="/about"
-              data-reveal=""
-              class="group border-hairline bg-stone flex h-[230px] flex-col justify-between rounded-[12px] border p-7 transition-colors duration-300 hover:border-ink/20"
-            >
-              <div class="flex items-center justify-between">
-                <span class="text-ink-mute text-[10px] tracking-[0.18px] uppercase">
-                  SOUTH AMERICA
-                </span>
-                <span class="border-hairline bg-paper flex h-8 w-8 items-center justify-center rounded-full border">
-                  <ArrowRight class="text-ink h-3.5 w-3.5 ramp-arrow-hover" aria-hidden="true" />
-                </span>
-              </div>
-              <div>
-                <h3 class="text-ink text-[24px] leading-[28px]">
-                  Santos &amp; Valparaíso delivery.{" "}
-                  <span class="text-ink-mute">CKD, SKD &amp; CBU.</span>
-                </h3>
-              </div>
-            </Link>
-
-            <Link
-              to="/services"
-              data-reveal=""
-              class="group border-hairline bg-stone flex h-[230px] flex-col justify-between rounded-[12px] border p-7 transition-colors duration-300 hover:border-ink/20"
-            >
-              <div class="flex items-center justify-between">
-                <span class="text-ink-mute text-[10px] tracking-[0.18px] uppercase">
-                  ON-SITE CHINA DESK
-                </span>
-                <span class="border-hairline bg-paper flex h-8 w-8 items-center justify-center rounded-full border">
-                  <ArrowRight class="text-ink h-3.5 w-3.5 ramp-arrow-hover" aria-hidden="true" />
-                </span>
-              </div>
-              <div>
-                <h3 class="text-ink text-[24px] leading-[28px]">
-                  Accompanied factory visits.{" "}
-                  <span class="text-ink-mute">Trusted since 2006.</span>
-                </h3>
-              </div>
-            </Link>
+          <div class="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            <For each={REGION_LANES}>
+              {(region) => (
+                <Link
+                  to={region.to}
+                  data-reveal=""
+                  class="group border-hairline bg-stone flex h-[220px] flex-col justify-between rounded-[12px] border p-7 transition-colors duration-300 hover:border-ink/20"
+                >
+                  <div class="flex items-center justify-between">
+                    <span class="text-ink-mute text-[10px] tracking-[0.18px] uppercase">
+                      {region.eyebrow}
+                    </span>
+                    <span class="border-hairline bg-paper flex h-8 w-8 items-center justify-center rounded-full border">
+                      <ArrowRight
+                        class="text-ink ramp-arrow-hover h-3.5 w-3.5"
+                        aria-hidden="true"
+                      />
+                    </span>
+                  </div>
+                  <h3 class="text-ink text-[22px] leading-[26px]">
+                    {region.title} <span class="text-ink-mute block">{region.muted}</span>
+                  </h3>
+                </Link>
+              )}
+            </For>
           </div>
         </section>
 
-        {/* S2 · Ramp 2+3 Bento Grid (Warm Stone #f4f2f0 on Pure White #ffffff) */}
+        {/* S2 · Ramp 2+3 Bento Grid */}
         <section class="mx-auto mt-24 w-full max-w-[1440px] px-5 md:mt-32 md:px-10 xl:px-16">
           <div data-reveal="" class="max-w-[755px]">
             <h2 class="text-ink text-[34px] leading-[38px] tracking-[-0.005em] md:text-[40px] md:leading-[42px]">
@@ -372,7 +463,7 @@ function HomeComponent() {
             </div>
           </div>
 
-          {/* Row 1: 2 Large 644px Bento Cards */}
+          {/* Row 1: 2 Large Bento Cards with ambient diagonal mesh */}
           <div class="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2">
             <For each={bentoTop}>
               {(sector) => (
@@ -380,7 +471,7 @@ function HomeComponent() {
                   type="button"
                   data-reveal=""
                   onClick={() => openInquiry(sector.id)}
-                  class="group border-hairline bg-stone relative flex min-h-[340px] flex-col justify-between overflow-hidden rounded-[12px] border p-8 text-left transition-colors duration-300 hover:border-ink/20"
+                  class="group border-hairline bg-ramp-stage-mesh relative flex min-h-[340px] flex-col justify-between overflow-hidden rounded-[12px] border p-8 text-left transition-colors duration-300 hover:border-ink/20"
                 >
                   <div class="flex items-start justify-between gap-4">
                     <div>
@@ -393,12 +484,11 @@ function HomeComponent() {
                       </p>
                     </div>
                     <span class="border-hairline bg-paper flex h-9 w-9 shrink-0 items-center justify-center rounded-[6px] border">
-                      <ArrowRight class="text-ink h-4 w-4 ramp-arrow-hover" aria-hidden="true" />
+                      <ArrowRight class="text-ink ramp-arrow-hover h-4 w-4" aria-hidden="true" />
                     </span>
                   </div>
 
-                  {/* Single Floating White Status Pill — Zero Nested Boxes */}
-                  <div class="mt-10 flex items-center justify-between rounded-[10px] bg-white px-5 py-4 shadow-[0_8px_24px_-12px_rgba(12,10,8,0.1)]">
+                  <div class="mt-10 flex items-center justify-between rounded-[12px] bg-white px-5 py-4 shadow-[0_10px_28px_-12px_rgba(12,10,8,0.12)]">
                     <div>
                       <p class="text-ink text-[14px]">{sector.previewTitle}</p>
                       <p class="text-ink-mute mt-0.5 text-[12px]">{sector.previewMeta}</p>
@@ -410,7 +500,7 @@ function HomeComponent() {
             </For>
           </div>
 
-          {/* Row 2: 3 Medium 421px Bento Cards */}
+          {/* Row 2: 3 Medium Warm Stone Bento Cards */}
           <div class="mt-6 grid grid-cols-1 gap-6 md:grid-cols-3">
             <For each={bentoRow2}>
               {(sector) => (
@@ -431,11 +521,10 @@ function HomeComponent() {
                       </p>
                     </div>
                     <span class="border-hairline bg-paper flex h-9 w-9 shrink-0 items-center justify-center rounded-[6px] border">
-                      <ArrowRight class="text-ink h-4 w-4 ramp-arrow-hover" aria-hidden="true" />
+                      <ArrowRight class="text-ink ramp-arrow-hover h-4 w-4" aria-hidden="true" />
                     </span>
                   </div>
 
-                  {/* Single Floating White Status Pill */}
                   <div class="mt-8 flex items-center justify-between gap-2 rounded-[10px] bg-white px-4 py-3.5 shadow-[0_8px_24px_-12px_rgba(12,10,8,0.1)]">
                     <span class="text-ink truncate text-[13px]">{sector.previewMeta}</span>
                     <span class="text-ink-mute shrink-0 text-[12px]">{sector.previewStatus}</span>
@@ -446,11 +535,11 @@ function HomeComponent() {
           </div>
         </section>
 
-        {/* S3 · Interactive Custom Sourcing & Sector Selector (Ramp S3 Pattern) */}
+        {/* S3 · Interactive Custom Sourcing Form */}
         <section class="mx-auto mt-24 w-full max-w-[1440px] px-5 md:mt-32 md:px-10 xl:px-16">
           <div
             data-reveal=""
-            class="border-hairline bg-ramp-grid rounded-[12px] border px-6 py-16 md:py-20"
+            class="border-hairline bg-ramp-stage-mesh rounded-[12px] border px-6 py-16 md:py-20"
           >
             <div class="mx-auto max-w-[800px] text-center">
               <h2 class="text-ink text-[36px] leading-[40px] tracking-[-0.01em] md:text-[48px] md:leading-[50px]">
@@ -463,12 +552,14 @@ function HomeComponent() {
                 type="text"
                 value={tailorInput()}
                 onInput={(e) => setTailorInput(e.currentTarget.value)}
-                placeholder="Enter your work email or target product spec"
+                placeholder="Work email or target product spec"
                 aria-label="Work email or product specification"
-                class="border-border-warm bg-paper text-ink placeholder:text-ink-mute focus:border-ink h-[60px] w-full rounded-[6px] border px-6 text-[16px] transition-colors focus:outline-none"
+                class="border-border-warm bg-paper text-ink placeholder:text-ink-mute focus:border-ink h-[58px] w-full rounded-[6px] border px-5 text-[16px] transition-colors focus:outline-none"
               />
 
-              <div class="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+              <p class="text-ink mt-5 mb-2.5 text-[14px]">What are you looking to source?</p>
+
+              <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
                 <For each={SECTORS}>
                   {(sector) => {
                     const selected = () => tailorSector() === sector.id;
@@ -482,7 +573,7 @@ function HomeComponent() {
                           "h-[52px] rounded-[6px] px-3 text-[15px] leading-[22px] transition-colors duration-150 ease-[cubic-bezier(0.4,0,0.2,1)]",
                           selected()
                             ? "bg-ink-charcoal text-white"
-                            : "bg-paper text-ink hover:bg-white/80",
+                            : "bg-white text-ink hover:bg-stone",
                         )}
                       >
                         {sector.label}
@@ -494,7 +585,7 @@ function HomeComponent() {
 
               <button
                 type="submit"
-                class="bg-ink-charcoal mt-3 h-[51px] w-full rounded-[6px] text-[16px] text-white transition-colors duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] hover:bg-[#212121]/80"
+                class="bg-ink-charcoal mt-4 h-[51px] w-full rounded-[6px] text-[16px] text-white transition-colors duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] hover:bg-[#212121]/80"
               >
                 Get tailored factory quotes
               </button>
@@ -506,12 +597,12 @@ function HomeComponent() {
           </div>
         </section>
 
-        {/* S4 · Alternating Workflow Story Rows (Ramp S5 Pattern) */}
+        {/* S4 · Alternating Workflow Story Rows */}
         <section class="mx-auto mt-24 w-full max-w-[1440px] px-5 md:mt-32 md:px-10 xl:px-16">
           <div data-reveal="" class="mx-auto max-w-[1000px] text-center">
             <h2 class="text-ink text-[36px] leading-[40px] tracking-[-0.01em] md:text-[48px] md:leading-[50px]">
               Built on twenty years of factory audits.{" "}
-              <span class="text-ink-mute">One clear process from floor to port.</span>
+              <span class="text-ink-mute">One clear process from floor to delivery.</span>
             </h2>
             <div class="mt-7">
               <Link
@@ -544,7 +635,7 @@ function HomeComponent() {
                   class="group text-ink-mute hover:text-ink mt-5 inline-flex items-center gap-1.5 text-[15px] transition-colors duration-300"
                 >
                   Read audit standards
-                  <ArrowRight class="h-3.5 w-3.5 ramp-arrow-hover" aria-hidden="true" />
+                  <ArrowRight class="ramp-arrow-hover h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
               </div>
 
@@ -569,7 +660,7 @@ function HomeComponent() {
                         <Check class="text-ink h-4 w-4" aria-hidden="true" />
                       </div>
                       <div class="flex items-center justify-between pt-3">
-                        <span class="text-ink">EU / LATAM Compliance (CE · EEC)</span>
+                        <span class="text-ink">Regional Compliance Documentation</span>
                         <Check class="text-ink h-4 w-4" aria-hidden="true" />
                       </div>
                     </div>
@@ -587,7 +678,7 @@ function HomeComponent() {
                   <div class="w-full max-w-[440px] rounded-[12px] bg-white p-6 shadow-[0_14px_34px_-14px_rgba(12,10,8,0.1)]">
                     <div class="flex items-center justify-between">
                       <span class="text-ink-mute text-[10px] tracking-[0.18px] uppercase">
-                        ON-SITE VISIT &amp; PORT QC
+                        ON-SITE VISIT &amp; DISPATCH QC
                       </span>
                       <span class="bg-stone text-ink rounded-[6px] px-2 py-0.5 text-[11px]">
                         China Desk
@@ -603,8 +694,8 @@ function HomeComponent() {
                         <span class="text-ink-mute text-[13px]">Photo &amp; Video</span>
                       </div>
                       <div class="flex items-center justify-between pt-3">
-                        <span class="text-ink">Container &amp; Ro-Ro Dispatch</span>
-                        <span class="text-ink-mute text-[13px]">Port-to-Port</span>
+                        <span class="text-ink">Global Freight Coordination</span>
+                        <span class="text-ink-mute text-[13px]">Direct</span>
                       </div>
                     </div>
                   </div>
@@ -613,7 +704,7 @@ function HomeComponent() {
 
               <div class="order-1 lg:order-2 lg:col-span-5">
                 <h3 class="text-ink text-[26px] leading-[30px] md:text-[28px] md:leading-[32px]">
-                  Accompanied Visits &amp; Port QC.{" "}
+                  Accompanied Visits &amp; Export QC.{" "}
                   <span class="text-ink-mute">
                     Personal execution across China&apos;s manufacturing hubs.
                   </span>
@@ -628,7 +719,7 @@ function HomeComponent() {
                   class="group text-ink-mute hover:text-ink mt-5 inline-flex items-center gap-1.5 text-[15px] transition-colors duration-300"
                 >
                   Schedule a visit
-                  <ArrowRight class="h-3.5 w-3.5 ramp-arrow-hover" aria-hidden="true" />
+                  <ArrowRight class="ramp-arrow-hover h-3.5 w-3.5" aria-hidden="true" />
                 </button>
               </div>
             </div>
