@@ -10,7 +10,7 @@ function Card(props: JSX.HTMLAttributes<HTMLDivElement> & { size?: "default" | "
       data-size={props.size ?? "default"}
       {...omit(props, "class", "size")}
       class={cn(
-        "border-hairline bg-canvas text-ink group/card flex flex-col gap-4 overflow-hidden rounded-[12px] border py-5 text-sm font-normal has-data-[slot=card-footer]:pb-0 data-[size=sm]:gap-2 data-[size=sm]:py-3",
+        "border-border-cool bg-paper text-ink group/card flex flex-col gap-4 overflow-hidden rounded-[12px] border py-5 text-sm font-normal has-data-[slot=card-footer]:pb-0 data-[size=sm]:gap-2 data-[size=sm]:py-3",
         props.class,
       )}
     />
@@ -76,7 +76,7 @@ function CardFooter(props: JSX.HTMLAttributes<HTMLDivElement>) {
       data-slot="card-footer"
       {...omit(props, "class")}
       class={cn(
-        "border-hairline flex items-center border-t px-6 py-4 group-data-[size=sm]/card:px-4 group-data-[size=sm]/card:py-3",
+        "border-border-cool flex items-center border-t px-6 py-4 group-data-[size=sm]/card:px-4 group-data-[size=sm]/card:py-3",
         props.class,
       )}
     />

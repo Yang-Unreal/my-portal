@@ -2,12 +2,13 @@ import { Link } from "@tanstack/solid-router";
 import { createSignal, For, onSettled, Show } from "solid-js";
 import { toast } from "solid-sonner";
 import { BrandLogo } from "@/components/brand-logo";
-import { ArrowRight, Check, Copy } from "@/components/icons";
+import { Check, Copy } from "@/components/icons";
 import { useInquiry } from "@/components/inquiry-provider";
 import { SECTORS, SITE_CONTACT } from "@/config/site";
 
 export function SiteFooter() {
   const { openInquiry } = useInquiry();
+  const [footerEmail, setFooterEmail] = createSignal("");
   const [copiedEmail, setCopiedEmail] = createSignal(false);
   let timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -27,112 +28,190 @@ export function SiteFooter() {
     }
   };
 
+  const handleFooterSubmit = (e: SubmitEvent) => {
+    e.preventDefault();
+    openInquiry({ email: footerEmail().trim() });
+  };
+
   return (
-    <footer class="bg-canvas-sand border-hairline text-ink border-t">
-      <div class="mx-auto w-full max-w-[1200px] px-5 py-14 md:px-6 md:py-16">
-        <div class="grid grid-cols-1 gap-10 md:grid-cols-12 md:gap-8">
-          <div class="md:col-span-4">
-            <Link to="/" aria-label="Liming Home" class="inline-block">
-              <BrandLogo class="text-ink h-auto w-28" />
-            </Link>
-            <p class="text-ink-mute mt-4 max-w-xs text-[13px] leading-[19px]">
-              China-based direct sourcing, supplier audits, and export execution for buyers across
-              Europe and South America since 2006.
-            </p>
-            <button
-              type="button"
-              onClick={() => openInquiry()}
-              class="bg-ramp-lime text-on-ramp-lime hover:bg-ramp-lime-hover mt-5 inline-flex items-center gap-1.5 rounded-[12px] px-3 py-2 text-[14px] leading-none transition-colors"
-            >
-              Start an Inquiry
-              <ArrowRight class="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
+    <footer class="bg-ink-charcoal mt-24 w-full text-white md:mt-32">
+      <div class="mx-auto w-full max-w-[1440px] px-5 py-20 md:px-10 md:py-32 xl:px-16">
+        <div class="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-6">
+          <div class="col-span-2 md:col-span-1">
+            <p class="text-[14px] leading-[20px] text-white">Products</p>
+            <ul class="mt-4 space-y-2.5 text-[14px] leading-[20px]">
+              <For each={SECTORS.slice(0, 4)}>
+                {(s) => (
+                  <li>
+                    <Link
+                      to="/products"
+                      class="text-white/60 transition-colors duration-200 hover:text-white"
+                    >
+                      {s.label}
+                    </Link>
+                  </li>
+                )}
+              </For>
+            </ul>
           </div>
 
-          <div class="grid grid-cols-2 gap-8 sm:grid-cols-3 md:col-span-8">
-            <div>
-              <p class="text-ink-mute text-[10px] tracking-[0.18px] uppercase">Export Sectors</p>
-              <ul class="mt-4 space-y-2.5">
-                <For each={SECTORS}>
-                  {(sector) => (
-                    <li>
-                      <Link
-                        to="/products"
-                        class="text-ink-secondary hover:text-ink text-[13px] transition-colors"
-                      >
-                        {sector.label}
-                      </Link>
-                    </li>
-                  )}
-                </For>
-              </ul>
-            </div>
-
-            <div>
-              <p class="text-ink-mute text-[10px] tracking-[0.18px] uppercase">Operations</p>
-              <ul class="mt-4 space-y-2.5">
-                <li>
-                  <Link to="/services" class="text-ink-secondary hover:text-ink text-[13px]">
-                    Sourcing &amp; Audits
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/services" class="text-ink-secondary hover:text-ink text-[13px]">
-                    On-Site Factory Visits
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/about" class="text-ink-secondary hover:text-ink text-[13px]">
-                    About Liming
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/contact" class="text-ink-secondary hover:text-ink text-[13px]">
-                    Contact Desk
-                  </Link>
-                </li>
-              </ul>
-            </div>
-
-            <div class="col-span-2 sm:col-span-1">
-              <p class="text-ink-mute text-[10px] tracking-[0.18px] uppercase">Direct Channels</p>
-              <div class="mt-4 space-y-3 text-[13px]">
-                <div>
-                  <p class="text-ink-mute text-[12px]">WhatsApp</p>
-                  <a
-                    href={`https://wa.me/${SITE_CONTACT.whatsappRaw}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="text-ink hover:underline"
-                  >
-                    {SITE_CONTACT.whatsappDisplay}
-                  </a>
-                </div>
-                <div>
-                  <p class="text-ink-mute text-[12px]">Business Email</p>
-                  <div class="flex items-center gap-2">
-                    <span class="text-ink">{SITE_CONTACT.email}</span>
-                    <button
-                      type="button"
-                      onClick={handleCopyEmail}
-                      aria-label="Copy business email"
-                      class="border-hairline bg-canvas text-ink-mute hover:text-ink inline-flex h-6 items-center gap-1 rounded-[6px] border px-1.5 text-[11px] transition-colors"
+          <div>
+            <p class="text-[14px] leading-[20px] text-white">Sourcing</p>
+            <ul class="mt-4 space-y-2.5 text-[14px] leading-[20px]">
+              <For each={SECTORS.slice(4)}>
+                {(s) => (
+                  <li>
+                    <Link
+                      to="/products"
+                      class="text-white/60 transition-colors duration-200 hover:text-white"
                     >
-                      <Show when={copiedEmail()} fallback={<Copy class="h-3 w-3" />}>
-                        <Check class="text-success h-3 w-3" />
-                      </Show>
-                      {copiedEmail() ? "Copied" : "Copy"}
-                    </button>
-                  </div>
-                </div>
+                      {s.label}
+                    </Link>
+                  </li>
+                )}
+              </For>
+              <li>
+                <Link
+                  to="/services"
+                  class="text-white/60 transition-colors duration-200 hover:text-white"
+                >
+                  Supplier Audits
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/services"
+                  class="text-white/60 transition-colors duration-200 hover:text-white"
+                >
+                  On-Site Visits
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <p class="text-[14px] leading-[20px] text-white">Regions</p>
+            <ul class="mt-4 space-y-2.5 text-[14px] leading-[20px]">
+              <li>
+                <Link
+                  to="/about"
+                  class="text-white/60 transition-colors duration-200 hover:text-white"
+                >
+                  European Union
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/about"
+                  class="text-white/60 transition-colors duration-200 hover:text-white"
+                >
+                  South America
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/services"
+                  class="text-white/60 transition-colors duration-200 hover:text-white"
+                >
+                  Port Logistics
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <p class="text-[14px] leading-[20px] text-white">Company</p>
+            <ul class="mt-4 space-y-2.5 text-[14px] leading-[20px]">
+              <li>
+                <Link
+                  to="/about"
+                  class="text-white/60 transition-colors duration-200 hover:text-white"
+                >
+                  Since 2006
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/contact"
+                  class="text-white/60 transition-colors duration-200 hover:text-white"
+                >
+                  Contact Desk
+                </Link>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => openInquiry()}
+                  class="text-white/60 transition-colors duration-200 hover:text-white"
+                >
+                  Start an Inquiry
+                </button>
+              </li>
+            </ul>
+          </div>
+
+          <div class="col-span-2">
+            <p class="text-[14px] leading-[20px] text-white">Direct Desk</p>
+            <div class="mt-4 space-y-2.5 text-[14px] leading-[20px]">
+              <p class="text-white/60">
+                WhatsApp:{" "}
+                <a
+                  href={`https://wa.me/${SITE_CONTACT.whatsappRaw}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-white hover:underline"
+                >
+                  {SITE_CONTACT.whatsappDisplay}
+                </a>
+              </p>
+              <div class="flex items-center gap-2 text-white/60">
+                <span>Email: {SITE_CONTACT.email}</span>
+                <button
+                  type="button"
+                  onClick={handleCopyEmail}
+                  class="inline-flex items-center gap-1 rounded-[6px] border border-white/15 px-2 py-0.5 text-[11px] text-white/80 transition-colors hover:border-white/30 hover:text-white"
+                >
+                  <Show when={copiedEmail()} fallback={<Copy class="h-3 w-3" />}>
+                    <Check class="text-ramp-lime h-3 w-3" />
+                  </Show>
+                  {copiedEmail() ? "Copied" : "Copy"}
+                </button>
               </div>
             </div>
+
+            {/* Ramp-style Dark Newsletter / Quick Inquiry Capsule */}
+            <form
+              onSubmit={handleFooterSubmit}
+              class="mt-6 flex max-w-md items-center rounded-[12px] border border-white/20 bg-white/5 p-1"
+            >
+              <input
+                type="email"
+                value={footerEmail()}
+                onInput={(e) => setFooterEmail(e.currentTarget.value)}
+                placeholder="What's your work email?"
+                aria-label="Work email"
+                class="h-11 flex-1 rounded-[10px] bg-transparent px-4 text-[15px] text-white placeholder:text-white/45 focus:outline-none"
+              />
+              <button
+                type="submit"
+                class="bg-ramp-lime text-on-ramp-lime hover:bg-ramp-lime-hover h-11 shrink-0 rounded-[8px] px-4 text-[14px] transition-colors duration-300"
+              >
+                Get started
+              </button>
+            </form>
           </div>
         </div>
 
-        <div class="border-hairline text-ink-mute mt-12 flex flex-col justify-between gap-3 border-t pt-6 text-[12px] sm:flex-row sm:items-center">
-          <span>&copy; {new Date().getFullYear()} Liming China Sourcing. All rights reserved.</span>
-          <span>Serving Europe &amp; South America · Since 2006</span>
+        <div class="mt-16 flex flex-col justify-between gap-6 border-t border-white/15 pt-10 md:flex-row md:items-end">
+          <div class="max-w-xl">
+            <BrandLogo class="h-auto w-24 text-white" />
+            <p class="mt-4 text-[12px] leading-[18px] text-white/50">
+              &copy; {new Date().getFullYear()} Liming China Sourcing &amp; Export. Connecting buyers
+              in Europe and South America directly with audited manufacturers across China since
+              2006.
+            </p>
+          </div>
+          <p class="text-[12px] text-white/50">China Direct Export · Europe &amp; South America</p>
         </div>
       </div>
     </footer>

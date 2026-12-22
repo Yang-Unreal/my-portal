@@ -14,12 +14,12 @@ function Badge(props: BadgeProps) {
       data-variant={props.variant ?? "default"}
       {...omit(props, "class", "variant")}
       class={cn(
-        "inline-flex items-center rounded-[8px] border border-transparent px-2 py-0.5 text-[12px] font-normal",
+        "inline-flex items-center rounded-[6px] border border-transparent px-2 py-0.5 text-[12px] font-normal",
         {
           default: "bg-ink-charcoal text-white",
-          secondary: "bg-canvas-hover text-ink-secondary",
+          secondary: "bg-stone text-ink-secondary",
           destructive: "bg-destructive text-destructive-foreground",
-          outline: "border-hairline bg-canvas text-ink",
+          outline: "border-border-cool bg-paper text-ink",
           signal: "bg-ramp-lime text-on-ramp-lime border-transparent",
           ramp: "bg-ramp-lime text-on-ramp-lime border-transparent",
         }[props.variant ?? "default"],

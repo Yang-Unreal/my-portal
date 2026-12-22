@@ -14,7 +14,7 @@ const SITE_DESCRIPTION =
 
 function RouteError() {
   return (
-    <div class="bg-canvas-sand text-ink flex min-h-dvh flex-col items-center justify-center p-6 text-center">
+    <div class="bg-paper text-ink flex min-h-dvh flex-col items-center justify-center p-6 text-center">
       <p class="text-ink-mute text-[10px] tracking-[0.18px] uppercase">SYSTEM NOTICE</p>
       <h1 class="mt-2 text-2xl">Something went wrong</h1>
       <p class="text-ink-mute mt-2 text-sm">
@@ -25,7 +25,7 @@ function RouteError() {
 }
 
 const CRITICAL_BASE_CSS = `
-html, body { background-color: #f4f2f0; color: #0c0a08; margin: 0; }
+html, body { background-color: #ffffff; color: #0c0a08; margin: 0; }
 `.trim();
 
 export const Route = createRootRouteWithContext<RouterAppContext>()({
@@ -35,7 +35,7 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: SITE_TITLE },
       { name: "description", content: SITE_DESCRIPTION },
-      { name: "theme-color", content: "#f4f2f0" },
+      { name: "theme-color", content: "#ffffff" },
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "Liming" },
       { property: "og:url", content: "https://limingcn.com/" },
@@ -88,7 +88,7 @@ function RootDocument(props: { children: JSX.Element }) {
         />
       </head>
       <body>
-        <div class="bg-canvas-sand text-ink flex min-h-dvh flex-col">
+        <div class="bg-paper text-ink flex min-h-dvh flex-col">
           <Providers>{props.children}</Providers>
         </div>
         <Toaster richColors />

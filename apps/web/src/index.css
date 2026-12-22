@@ -3,65 +3,68 @@
 @import "@fontsource-variable/inter";
 
 :root {
-  /* Ramp Live Brand Tokens + Editorial Surface Hierarchy */
+  /* Live Ramp.com Verified Design Tokens */
+  --paper: #ffffff;
+  --stone: #f4f2f0;
+  --stone-hover: #d2cecb;
   --canvas-sand: #f4f2f0;
   --canvas: #ffffff;
   --canvas-cool: #f7fafc;
-  --canvas-hover: #ece9e5;
-  --hairline: #dfdddb;
+  --canvas-hover: #f4f2f0;
 
   --ink: #0c0a08;
   --ink-charcoal: #1a1919;
   --ink-secondary: #2d2b29;
-  --ink-mute: #6d6c6b;
+  --ink-mute: #6d6c6b; /* rgba(12,10,8,0.6) on white */
   --ink-mute-2: #8f8d8a;
 
+  --hairline: rgba(12, 10, 8, 0.1);
+  --border-warm: #d2cecb;
+  --border-cool: #e5e7eb;
+
   --ramp-lime: #e4f222;
-  --ramp-lime-hover: #d7e61b;
+  --ramp-lime-hover: #f5ff78;
   --on-ramp-lime: #0c0a08;
 
   /* Semantic tokens for shadcn/ui & /demo compatibility */
-  --background: var(--canvas-sand);
+  --background: var(--paper);
   --foreground: var(--ink);
-  --card: var(--canvas);
+  --card: var(--paper);
   --card-foreground: var(--ink);
-  --popover: var(--canvas);
+  --popover: var(--paper);
   --popover-foreground: var(--ink);
   --primary: var(--ink-charcoal);
   --primary-foreground: #ffffff;
-  --secondary: var(--canvas-hover);
+  --secondary: var(--stone);
   --secondary-foreground: var(--ink);
-  --muted: var(--canvas-hover);
+  --muted: var(--stone);
   --muted-foreground: var(--ink-mute);
-  --accent: var(--canvas-hover);
+  --accent: var(--stone);
   --accent-foreground: var(--ink);
-  --border: var(--hairline);
-  --input: #d2cecb;
+  --border: var(--border-cool);
+  --input: var(--border-warm);
   --ring: var(--ink);
   --destructive: #c53030;
   --destructive-foreground: #ffffff;
   --success: #2f855a;
 
   --radius: 0.75rem;
-  --ease-ramp: cubic-bezier(0.22, 1, 0.36, 1);
-
-  /* Five Atmospheric Gradients (for product-tile interiors only) */
-  --gradient-midnight: linear-gradient(180deg, #000000 0%, #112d5b 100%);
-  --gradient-dusk: linear-gradient(180deg, #e4ebf6 0%, #c3d3ef 38%, #5683d2 74%, #001b4a 100%);
-  --gradient-daylight: linear-gradient(180deg, #d2dff3 0%, #f2f5f9 100%);
-  --gradient-solar: linear-gradient(145deg, #f9eab0 0%, #f4d35e 55%, #e6b83a 100%);
-  --gradient-blaze: linear-gradient(145deg, #f7d6bf 0%, #e07a3c 68%, #b9531c 100%);
 }
 
 @theme inline {
-  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-display: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-sans: "Inter Variable", "Inter", Arial, sans-serif;
+  --font-display: "Inter Variable", "Inter", Arial, sans-serif;
 
+  --color-paper: var(--paper);
+  --color-stone: var(--stone);
+  --color-stone-hover: var(--stone-hover);
   --color-canvas-sand: var(--canvas-sand);
   --color-canvas: var(--canvas);
   --color-canvas-cool: var(--canvas-cool);
   --color-canvas-hover: var(--canvas-hover);
   --color-hairline: var(--hairline);
+  --color-border-warm: var(--border-warm);
+  --color-border-cool: var(--border-cool);
 
   --color-ink: var(--ink);
   --color-ink-charcoal: var(--ink-charcoal);
@@ -93,13 +96,6 @@
   --color-card: var(--card);
   --color-foreground: var(--foreground);
   --color-background: var(--background);
-
-  --radius-xs: 4px;
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-ms: 10px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
 }
 
 @layer base {
@@ -108,44 +104,115 @@
   }
 
   html {
-    @apply font-sans bg-background text-foreground antialiased;
+    @apply font-sans bg-paper text-ink antialiased;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-    scroll-behavior: smooth;
   }
 
   body {
-    @apply font-sans bg-background text-foreground font-normal;
+    @apply font-sans bg-paper text-ink font-normal;
     text-rendering: optimizeLegibility;
   }
 }
 
-/* Atmospheric gradient utilities strictly for tile interiors */
-.bg-atmosphere-midnight {
-  background-image: var(--gradient-midnight);
-}
-.bg-atmosphere-dusk {
-  background-image: var(--gradient-dusk);
-}
-.bg-atmosphere-daylight {
-  background-image: var(--gradient-daylight);
-}
-.bg-atmosphere-solar {
-  background-image: var(--gradient-solar);
-}
-.bg-atmosphere-blaze {
-  background-image: var(--gradient-blaze);
+/* Ramp dot-grid architectural texture for showcase stages */
+.bg-ramp-grid {
+  background-color: #f4f2f0;
+  background-image: radial-gradient(rgba(12, 10, 8, 0.12) 1px, transparent 1px);
+  background-size: 20px 20px;
 }
 
-.transition-ramp {
-  transition-timing-function: var(--ease-ramp);
-  transition-duration: 280ms;
+/* Ramp arrow slide micro-interaction */
+@keyframes ramp-arrow-slide {
+  0% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  45% {
+    transform: translateX(5px);
+    opacity: 0;
+  }
+  55% {
+    transform: translateX(-5px);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(0);
+    opacity: 1;
+  }
 }
 
-/* Smooth route View Transitions */
+.group:hover .ramp-arrow-hover {
+  animation: ramp-arrow-slide 0.5s ease-in-out forwards;
+}
+
+/* Smooth live ticker marquee (21px/s feel) */
+@keyframes ramp-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-ramp-marquee {
+  animation: ramp-marquee 48s linear infinite;
+  will-change: transform;
+}
+
+.animate-ramp-marquee:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-ramp-marquee {
+    animation: none;
+  }
+  .group:hover .ramp-arrow-hover {
+    animation: none;
+  }
+}
+
 @supports (view-transition-name: none) {
   ::view-transition-old(root),
   ::view-transition-new(root) {
     animation-duration: 220ms;
-    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
   }
+}
+
+/* Smooth horizontal fade mask for live ticker right/left edges */
+.ramp-ticker-mask {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 24px,
+    #000 calc(100% - 140px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 24px,
+    #000 calc(100% - 140px),
+    transparent 100%
+  );
+}
+
+/* Whisper-quiet architectural textures for hero stepped panels */
+.bg-ramp-dot-subtle {
+  background-color: #ebe7e1;
+  background-image: radial-gradient(rgba(12, 10, 8, 0.08) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+.bg-ramp-hatch-subtle {
+  background-color: #f4f2f0;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 14px,
+    rgba(12, 10, 8, 0.03) 14px,
+    rgba(12, 10, 8, 0.03) 15px
+  );
 }

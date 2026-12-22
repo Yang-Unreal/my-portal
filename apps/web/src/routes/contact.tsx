@@ -40,17 +40,17 @@ function ContactPage() {
   };
 
   return (
-    <div class="bg-canvas-sand text-ink flex min-h-dvh flex-col">
+    <div class="bg-paper text-ink flex min-h-dvh flex-col">
       <SiteHeader />
 
       <main
         ref={contentRef}
-        class="mx-auto w-full max-w-[1200px] flex-1 px-5 py-14 md:px-6 md:py-20"
+        class="mx-auto w-full max-w-[1440px] flex-1 px-5 pt-14 md:px-10 md:pt-20 xl:px-16"
       >
         <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
           <div data-hero-item="" class="lg:col-span-5">
             <p class="text-ink-mute text-[10px] tracking-[0.18px] uppercase">04 · CONTACT</p>
-            <h1 class="text-ink mt-3 text-[38px] leading-[42px] tracking-[-0.01em] md:text-[48px] md:leading-[50px]">
+            <h1 class="text-ink mt-3 text-[40px] leading-[42px] tracking-[-0.01em] md:text-[48px] md:leading-[50px]">
               Start an inquiry.{" "}
               <span class="text-ink-mute block sm:inline">Talk directly with China.</span>
             </h1>
@@ -72,7 +72,7 @@ function ContactPage() {
                 <button
                   type="button"
                   onClick={() => handleCopy(SITE_CONTACT.whatsappDisplay, "whatsapp")}
-                  class="border-hairline bg-canvas text-ink hover:bg-canvas-hover/60 inline-flex h-8 items-center gap-1.5 rounded-[8px] border px-3 text-[12px] transition-colors"
+                  class="border-hairline bg-stone text-ink hover:bg-stone-hover inline-flex h-8 items-center gap-1.5 rounded-[6px] border px-3 text-[12px] transition-colors"
                 >
                   <Show
                     when={copiedField() === "whatsapp"}
@@ -94,7 +94,7 @@ function ContactPage() {
                 <button
                   type="button"
                   onClick={() => handleCopy(SITE_CONTACT.email, "email")}
-                  class="border-hairline bg-canvas text-ink hover:bg-canvas-hover/60 inline-flex h-8 items-center gap-1.5 rounded-[8px] border px-3 text-[12px] transition-colors"
+                  class="border-hairline bg-stone text-ink hover:bg-stone-hover inline-flex h-8 items-center gap-1.5 rounded-[6px] border px-3 text-[12px] transition-colors"
                 >
                   <Show
                     when={copiedField() === "email"}
@@ -118,7 +118,7 @@ function ContactPage() {
           </div>
 
           <div data-hero-item="" class="lg:col-span-7">
-            <div class="border-hairline bg-canvas rounded-[12px] border p-6 md:p-8">
+            <div class="border-hairline bg-stone rounded-[12px] border p-6 md:p-8">
               <InquiryPanel />
             </div>
           </div>

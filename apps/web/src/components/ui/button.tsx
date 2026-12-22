@@ -6,30 +6,31 @@ import { omit } from "solid-js";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "focus-visible:border-ring focus-visible:ring-ring/40 aria-invalid:ring-destructive/20 aria-invalid:border-destructive group/button inline-flex shrink-0 items-center justify-center rounded-[12px] border border-transparent bg-clip-padding text-sm font-normal whitespace-nowrap transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] outline-none select-none focus-visible:ring-1 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "focus-visible:border-ring focus-visible:ring-ring/40 aria-invalid:ring-destructive/20 aria-invalid:border-destructive group/button inline-flex shrink-0 items-center justify-center rounded-[6px] border border-transparent bg-clip-padding text-[14px] font-normal whitespace-nowrap transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] outline-none select-none focus-visible:ring-1 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
-        default: "bg-ink-charcoal text-white hover:bg-ink-charcoal/90",
+        default: "bg-ink-charcoal text-white hover:bg-[#212121]/80",
         ramp: "bg-ramp-lime text-on-ramp-lime hover:bg-ramp-lime-hover",
         signal: "bg-ramp-lime text-on-ramp-lime hover:bg-ramp-lime-hover",
-        outline:
-          "border-hairline bg-canvas text-ink hover:border-ink/30 hover:bg-canvas-hover/50",
-        secondary: "bg-canvas-hover text-ink hover:bg-canvas-hover/80",
-        ghost: "text-ink-mute hover:bg-canvas-hover/70 hover:text-ink",
+        stone: "bg-stone text-ink hover:bg-stone-hover",
+        outline: "border-border-warm bg-paper text-ink hover:bg-stone",
+        secondary: "bg-stone text-ink hover:bg-stone-hover",
+        ghost: "text-ink-mute hover:bg-stone hover:text-ink",
         destructive:
           "bg-destructive/10 hover:bg-destructive/20 text-destructive focus-visible:border-destructive/40",
-        link: "text-ink-secondary underline-offset-4 hover:underline",
+        link: "text-ink-mute hover:text-ink underline-offset-4 hover:underline",
       },
       size: {
-        default: "h-9 gap-1.5 px-3.5 text-sm",
-        chip: "gap-1.5 px-3 py-2 text-sm",
-        xs: "h-6 gap-1 rounded-[8px] px-2 text-xs [&_svg:not([class*='size-'])]:size-3",
-        sm: "h-8 gap-1 rounded-[10px] px-3 text-xs [&_svg:not([class*='size-'])]:size-3.5",
-        lg: "h-11 gap-2 px-5 text-sm",
+        default: "h-[43px] gap-1.5 px-4 text-[15px]",
+        nav: "h-[34px] gap-1.5 px-3.5 text-[14px]",
+        hero: "h-[52px] gap-2 rounded-[8px] px-5 text-[16px]",
+        xs: "h-6 gap-1 rounded-[6px] px-2 text-xs [&_svg:not([class*='size-'])]:size-3",
+        sm: "h-8 gap-1 rounded-[6px] px-3 text-[13px] [&_svg:not([class*='size-'])]:size-3.5",
+        lg: "h-[51px] gap-2 px-5 text-[16px]",
         icon: "size-9",
-        "icon-xs": "size-6 rounded-[8px] [&_svg:not([class*='size-'])]:size-3",
-        "icon-sm": "size-7 rounded-[10px]",
+        "icon-xs": "size-6 rounded-[6px] [&_svg:not([class*='size-'])]:size-3",
+        "icon-sm": "size-7 rounded-[6px]",
         "icon-lg": "size-10",
       },
     },

@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/solid-router";
 import { For, onSettled } from "solid-js";
-import { ArrowRight, Check } from "@/components/icons";
+import { Check } from "@/components/icons";
 import { useInquiry } from "@/components/inquiry-provider";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -72,47 +72,47 @@ function ServicesPage() {
   });
 
   return (
-    <div class="bg-canvas-sand text-ink flex min-h-dvh flex-col">
+    <div class="bg-paper text-ink flex min-h-dvh flex-col">
       <SiteHeader />
 
-      <main class="mx-auto w-full max-w-[1200px] flex-1 px-5 py-14 md:px-6 md:py-20">
+      <main class="mx-auto w-full max-w-[1440px] flex-1 px-5 pt-14 md:px-10 md:pt-20 xl:px-16">
         <section ref={heroRef}>
           <p data-hero-item="" class="text-ink-mute text-[10px] tracking-[0.18px] uppercase">
             02 · SERVICES
           </p>
           <h1
             data-hero-item=""
-            class="text-ink mt-3 max-w-3xl text-[38px] leading-[42px] tracking-[-0.01em] md:text-[48px] md:leading-[50px]"
+            class="text-ink mt-3 max-w-3xl text-[40px] leading-[42px] tracking-[-0.01em] md:text-[56px] md:leading-[58px]"
           >
             Sourcing, audits, and on-site visits.{" "}
             <span class="text-ink-mute">Executed in person.</span>
           </h1>
-          <p data-hero-item="" class="text-ink-mute mt-4 max-w-2xl text-[18px] leading-[26px]">
+          <p data-hero-item="" class="text-ink-mute mt-4 max-w-2xl text-[18px] leading-[24px]">
             From initial supplier benchmarking to accompanying your team inside Chinese factories—our
             mandate is transparent execution built on twenty years of trust.
           </p>
         </section>
 
-        <section ref={gridRef} class="mt-12 grid grid-cols-1 gap-4 md:grid-cols-2">
+        <section ref={gridRef} class="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2">
           <For each={SERVICE_PILLARS}>
             {(service) => (
               <article
                 data-reveal=""
-                class="border-hairline bg-canvas flex flex-col justify-between rounded-[12px] border p-7 md:p-8"
+                class="border-hairline bg-stone flex flex-col justify-between rounded-[12px] border p-8"
               >
                 <div>
                   <span class="text-ink-mute text-[10px] tracking-[0.18px] uppercase">
                     {service.code} · {service.eyebrow}
                   </span>
                   <h2 class="text-ink mt-2.5 text-[24px] leading-[28px]">{service.title}</h2>
-                  <p class="text-ink-mute mt-2 text-[14px] leading-[20px]">{service.desc}</p>
+                  <p class="text-ink-mute mt-2 text-[15px] leading-[22px]">{service.desc}</p>
                 </div>
 
                 <div class="border-hairline divide-hairline mt-6 divide-y border-t">
                   <For each={service.points}>
                     {(point) => (
-                      <div class="flex items-center gap-2.5 py-3 text-[13px]">
-                        <Check class="text-ink-mute h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <div class="flex items-center gap-2.5 py-3 text-[14px]">
+                        <Check class="text-ink h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                         <span class="text-ink-secondary">{point}</span>
                       </div>
                     )}
@@ -123,16 +123,16 @@ function ServicesPage() {
           </For>
         </section>
 
-        <section class="mt-10">
-          <div class="bg-ink-charcoal flex flex-col justify-between gap-6 rounded-[12px] p-7 text-white md:flex-row md:items-center md:p-9">
+        <section class="mt-12">
+          <div class="bg-ink-charcoal flex flex-col justify-between gap-6 rounded-[12px] p-8 text-white md:flex-row md:items-center md:p-10">
             <div>
-              <span class="bg-ramp-lime text-on-ramp-lime inline-block rounded-[6px] px-2 py-0.5 text-[11px]">
+              <span class="bg-ramp-lime text-on-ramp-lime inline-block rounded-[6px] px-2.5 py-0.5 text-[11px]">
                 Factory Visit Concierge
               </span>
               <h2 class="mt-3 text-[24px] leading-[28px] md:text-[28px] md:leading-[32px]">
                 Planning a sourcing trip to China?
               </h2>
-              <p class="mt-1.5 max-w-xl text-[14px] text-white/70">
+              <p class="mt-1.5 max-w-xl text-[15px] text-white/70">
                 Tell us your target sectors and travel dates. We prepare pre-audited factory
                 shortlists and accompany you personally on-site.
               </p>
@@ -140,10 +140,9 @@ function ServicesPage() {
             <button
               type="button"
               onClick={() => openInquiry()}
-              class="bg-ramp-lime text-on-ramp-lime hover:bg-ramp-lime-hover inline-flex shrink-0 items-center justify-center gap-1.5 rounded-[12px] px-4 py-2.5 text-[14px] transition-colors"
+              class="bg-ramp-lime text-on-ramp-lime hover:bg-ramp-lime-hover inline-flex h-[43px] shrink-0 items-center justify-center rounded-[6px] px-4 text-[15px] transition-colors duration-300"
             >
               Arrange a Factory Visit
-              <ArrowRight class="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
         </section>
